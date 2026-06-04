@@ -7,6 +7,9 @@ export default antfu({
     'docs/guide/migration/**',
     '**/skills/**',
     '**/rstore-drizzle.d.ts',
+    // Benchmark fixtures: contains a verbatim snapshot of the previous cache
+    // implementation (the baseline) plus intentional console reporting.
+    'packages/*/benchmark/**',
   ],
   rules: {
     'vue/object-property-newline': ['error', {
