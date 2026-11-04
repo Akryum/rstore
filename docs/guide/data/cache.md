@@ -72,23 +72,21 @@ store.$cache.writeItems({
 })
 ```
 
-## Limit unused cached rows {#limit-unused-cached-rows}
+### Retain written items
 
-Set `garbageCollection` on the store, an individual collection, or both:
+With the experimental garbage collection enabled, a row written directly to the cache stays collectible: once a query that displayed it releases it, the row is deleted. When your app owns a dataset instead (for example a local sync that loads a whole table), pass `retain: true` so garbage collection never deletes those rows:
 
 ```ts
-const messages = defineCollection({
-  name: 'messages',
-  garbageCollection: { maxSize: 250, ttlMs: 60_000 },
-})
-
-const store = await createStore({
-  schema: [messages, users],
-  plugins,
-  experimentalGarbageCollection: true,
-  garbageCollection: { maxSize: 1_000, ttlMs: 5 * 60_000 },
+store.$cache.writeItems({
+  collection,
+  items: writes,
+  retain: true,
 })
 ```
+
+A retained row is kept even after a query fetched, owned and released it. Only deleting it, a prune, or a cache reset removes it. `writeItem` and `writeItemForRelation` accept the same option, and related items written with a retained row are retained too.
+
+## Limit unused cached rows {#limit-unused-cached-rows}
 
 The store caps unused rows across all collections. Each collection can also cap its own unused rows and override the store's idle time. In Nuxt, set the store policy under `rstore.store.garbageCollection`.
 
