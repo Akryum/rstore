@@ -3,315 +3,122 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /**
- * Customize default theme styling by overriding CSS variables:
- * https://github.com/vuejs/vitepress/blob/main/src/client/theme-default/styles/vars.css
+ * rstore docs theme: retro-constructivist space poster.
+ *
+ * This file is the Tailwind entry and the public design-token contract.
+ * The VitePress overrides live in `./styles/*.css` (imported from `index.ts`).
+ *
+ * Design tokens (defined on `:root` for light and `.dark` for dark mode)
+ * -------------------------------------------------------------------------
+ * Poster pigments: they keep their hue identity in both modes, so they are
+ * safe for fixed-color surfaces (a red card with cream text, an ink pill...).
+ * In dark mode the accents are slightly brightened.
+ *
+ * - `--rs-cream`      cream paper / light text on colored surfaces
+ * - `--rs-cream-2`    darker cream for soft surfaces (sidebar, inline code,
+ *                     tinted sections). Flips to a dark warm surface in dark.
+ * - `--rs-red`        primary accent
+ * - `--rs-teal`       secondary accent (section backgrounds, labels)
+ * - `--rs-teal-deep`  code window background
+ * - `--rs-mustard`    tertiary accent
+ * - `--rs-ink`        near-black ink: borders, hard shadows, dark pills.
+ *                     Stays dark in dark mode, use `--rs-fg` for text.
+ *
+ * Semantic tokens: they flip with the color mode.
+ *
+ * - `--rs-bg`           page background
+ * - `--rs-fg`           body text
+ * - `--rs-heading`      headings / strongest text
+ * - `--rs-muted`        secondary text
+ * - `--rs-label`        mono label color (teal in light, light teal in dark)
+ * - `--rs-line`         hairline rule color (ink at 20%)
+ * - `--rs-stroke`       heavy stroke color for outlines (ink / cream)
+ * - `--rs-shadow-hard`  hard offset poster shadow (`10px 10px 0 ...`)
+ * - `--rs-font-display` heavy display face (Inter)
+ * - `--rs-font-body`    body face (Inter)
+ * - `--rs-font-mono`    monospace face (JetBrains Mono)
+ *
+ * Tailwind utilities are generated for the tokens through `@theme inline`
+ * below, e.g. `bg-rs-red`, `text-rs-fg`, `font-rs-mono`, `shadow-rs-hard`.
+ *
+ * Utility classes (see `./styles/utilities.css`)
+ * -------------------------------------------------------------------------
+ * - `.rs-eyebrow`      mono small-caps label (letter-spacing 3px, teal)
+ * - `.rs-display`      heavy tight-tracking display heading
+ * - `.rs-pill`         pill button base (use with a variant below)
+ * - `.rs-pill-solid`   ink pill with cream text
+ * - `.rs-pill-outline` transparent pill with a 2px stroke
+ * - `.rs-code-window`  teal code window (ink border, hard shadow); an
+ *                      optional `.rs-code-window-header` child renders the
+ *                      dark header strip
+ * - `.rs-logo-mark`    the rstore mark (red body with an ink arm)
  */
 
-/**
- * Colors
- *
- * Each colors have exact same color scale system with 3 levels of solid
- * colors with different brightness, and 1 soft color.
- *
- * - `XXX-1`: The most solid color used mainly for colored text. It must
- *   satisfy the contrast ratio against when used on top of `XXX-soft`.
- *
- * - `XXX-2`: The color used mainly for hover state of the button.
- *
- * - `XXX-3`: The color for solid background, such as bg color of the button.
- *   It must satisfy the contrast ratio with pure white (#ffffff) text on
- *   top of it.
- *
- * - `XXX-soft`: The color used for subtle background such as custom container
- *   or badges. It must satisfy the contrast ratio when putting `XXX-1` colors
- *   on top of it.
- *
- *   The soft color must be semi transparent alpha channel. This is crucial
- *   because it allows adding multiple "soft" colors on top of each other
- *   to create a accent, such as when having inline code block inside
- *   custom containers.
- *
- * - `default`: The color used purely for subtle indication without any
- *   special meanings attached to it such as bg color for menu hover state.
- *
- * - `brand`: Used for primary brand colors, such as link text, button with
- *   brand theme, etc.
- *
- * - `tip`: Used to indicate useful information. The default theme uses the
- *   brand color for this by default.
- *
- * - `warning`: Used to indicate warning to the users. Used in custom
- *   container, badges, etc.
- *
- * - `danger`: Used to show error, or dangerous message to the users. Used
- *   in custom container, badges, etc.
- * -------------------------------------------------------------------------- */
-
 :root {
-  --vp-c-default-1: var(--vp-c-gray-1);
-  --vp-c-default-2: var(--vp-c-gray-2);
-  --vp-c-default-3: var(--vp-c-gray-3);
-  --vp-c-default-soft: var(--vp-c-gray-soft);
+  --rs-cream: #f1e6c8;
+  --rs-cream-2: #e8dbb6;
+  --rs-red: #d9391f;
+  --rs-teal: #0e5560;
+  --rs-teal-deep: #0b3a42;
+  --rs-mustard: #e9a820;
+  --rs-ink: #181818;
 
-  --c-brand: #00FF62;
+  --rs-bg: var(--rs-cream);
+  --rs-fg: #2a261c;
+  --rs-heading: var(--rs-ink);
+  --rs-muted: #5b5442;
+  --rs-label: var(--rs-teal);
+  --rs-line: rgb(24 24 24 / 20%);
+  --rs-stroke: var(--rs-ink);
+  /* Red that keeps a 4.5:1 contrast on cream for small link text. */
+  --rs-red-text: #b8301a;
+  --rs-shadow-hard: 10px 10px 0 var(--rs-ink);
 
-  --vp-c-brand-1: #00a445;
-  --vp-c-brand-2: #00C84D;
-  --vp-c-brand-3: #56A875;
-  --vp-c-brand-soft: rgb(0, 255, 98, 0.16);
-
-  --vp-c-tip-1: var(--vp-c-brand-1);
-  --vp-c-tip-2: var(--vp-c-brand-2);
-  --vp-c-tip-3: var(--vp-c-brand-3);
-  --vp-c-tip-soft: var(--vp-c-brand-soft);
-
-  --vp-c-warning-1: var(--vp-c-yellow-1);
-  --vp-c-warning-2: var(--vp-c-yellow-2);
-  --vp-c-warning-3: var(--vp-c-yellow-3);
-  --vp-c-warning-soft: var(--vp-c-yellow-soft);
-
-  --vp-c-danger-1: var(--vp-c-red-1);
-  --vp-c-danger-2: var(--vp-c-red-2);
-  --vp-c-danger-3: var(--vp-c-red-3);
-  --vp-c-danger-soft: var(--vp-c-red-soft);
+  --rs-font-body: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --rs-font-display: var(--rs-font-body);
+  --rs-font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 }
 
 .dark {
-  --vp-c-brand-1: #00FF62;
-  --vp-c-brand-2: #00C84D;
-  --vp-c-brand-3: #56A875;
-  
-  --vp-c-gutter: #25252A;
-  --vp-c-divider: var(--vp-c-gutter);
+  --rs-cream: #f1e6c8;
+  --rs-cream-2: #201d18;
+  --rs-red: #ec5235;
+  --rs-teal: #17707a;
+  --rs-teal-deep: #072a30;
+  --rs-mustard: #f2b632;
+  --rs-ink: #0b0a09;
+
+  --rs-bg: #141311;
+  --rs-fg: #e6dcc0;
+  --rs-heading: #f6ecd2;
+  --rs-muted: #a89f86;
+  --rs-label: #6cbcbc;
+  --rs-line: rgb(241 230 200 / 16%);
+  --rs-stroke: #e6dcc0;
+  --rs-red-text: #ff7a5c;
+  /* Ink would vanish on the ink page: the offset block is a lifted warm tone. */
+  --rs-shadow-hard: 10px 10px 0 #3a3328;
 }
 
-/**
- * Component: Button
- * -------------------------------------------------------------------------- */
-
-:root {
-  --vp-button-brand-border: transparent;
-  --vp-button-brand-text: var(--vp-c-white);
-  --vp-button-brand-bg: var(--vp-c-brand-1);
-  --vp-button-brand-hover-border: transparent;
-  --vp-button-brand-hover-text: var(--vp-c-white);
-  --vp-button-brand-hover-bg: var(--vp-c-brand-2);
-  --vp-button-brand-active-border: transparent;
-  --vp-button-brand-active-text: var(--vp-c-white);
-  --vp-button-brand-active-bg: var(--vp-c-brand-1);
+@theme inline {
+  --color-rs-cream: var(--rs-cream);
+  --color-rs-cream-2: var(--rs-cream-2);
+  --color-rs-red: var(--rs-red);
+  --color-rs-teal: var(--rs-teal);
+  --color-rs-teal-deep: var(--rs-teal-deep);
+  --color-rs-mustard: var(--rs-mustard);
+  --color-rs-ink: var(--rs-ink);
+  --color-rs-bg: var(--rs-bg);
+  --color-rs-fg: var(--rs-fg);
+  --color-rs-heading: var(--rs-heading);
+  --color-rs-muted: var(--rs-muted);
+  --color-rs-label: var(--rs-label);
+  --color-rs-line: var(--rs-line);
+  /* Tailwind preflight reads these for html / code / pre */
+  --font-sans: var(--rs-font-body);
+  --font-mono: var(--rs-font-mono);
+  --font-rs-display: var(--rs-font-display);
+  --font-rs-mono: var(--rs-font-mono);
+  --shadow-rs-hard: var(--rs-shadow-hard);
 }
 
-.dark {
-  --vp-button-brand-text: var(--vp-c-black);
-  --vp-button-brand-hover-text: var(--vp-c-black);
-}
-
-/**
- * Component: Home
- * -------------------------------------------------------------------------- */
-
-:root {
-  --vp-home-hero-name-color: transparent;
-  --vp-home-hero-name-background: -webkit-linear-gradient(
-    120deg,
-    #00a445 50%,
-    #00B184
-  );
-
-  --vp-home-hero-image-background-image: linear-gradient(
-    -45deg,
-    #00FF62 50%,
-    #00B184 50%
-  );
-  --vp-home-hero-image-filter: blur(44px);
-}
-
-.dark {
-  --vp-home-hero-name-background: -webkit-linear-gradient(
-    120deg,
-    #00FF62 50%,
-    #00B184
-  );
-}
-
-@media (min-width: 640px) {
-  :root {
-    --vp-home-hero-image-filter: blur(56px);
-  }
-}
-
-@media (min-width: 960px) {
-  :root {
-    --vp-home-hero-image-filter: blur(68px);
-  }
-
-  .VPHero {
-    padding-bottom: 0 !important;
-
-    & > .container {
-      flex-direction: column-reverse;
-      align-items: center;
-    }
-
-    .main {
-      width: auto !important;
-    }
-
-    .actions {
-      justify-content: center !important;
-      @apply gap-6;
-
-      .VPButton {
-        @apply w-40;
-      }
-    }
-
-    .image-container {
-      width: 400px;
-      height: 400px;
-      transform: none;
-    }
-  }
-}
-
-.VPHero {
-  .image-bg {
-    opacity: 0.75;
-    @apply animate-pulse;
-  }
-
-  .heading {
-    text-align: center;
-    align-items: center;
-  }
-
-  .tagline {
-    text-align: center;
-  }
-}
-
-/**
- * Component: Custom Block
- * -------------------------------------------------------------------------- */
-
-:root {
-  --vp-custom-block-tip-border: transparent;
-  --vp-custom-block-tip-text: var(--vp-c-text-1);
-  --vp-custom-block-tip-bg: var(--vp-c-brand-soft);
-  --vp-custom-block-tip-code-bg: var(--vp-c-brand-soft);
-}
-
-/**
- * Component: Algolia
- * -------------------------------------------------------------------------- */
-
-.DocSearch {
-  --docsearch-primary-color: var(--vp-c-brand-1) !important;
-}
-
-
-/* Sidebar */
-
-:root {
-  --vp-sidebar-bg-color: #F6F6F8;
-}
-
-.dark {
-  --vp-sidebar-bg-color: #17171B;
-}
-
-.dark {
-  @media (min-width: 960px) {
-    .VPSidebar,
-    .VPNavBar.has-sidebar > .wrapper > .container > .title {
-      background-image: linear-gradient(
-        to left,
-        rgba(0, 0, 0, 0.1) 0%,
-        rgba(0, 0, 0, 0) 42px
-      );
-    }
-  }
-}
-
-/* Footer */
-
-footer.VPFooter {
-  display: block !important;
-}
-
-/* Animations */
-
-.animate-grow-fade {
-  animation: grow-fade 3s linear infinite both;
-}
-
-@keyframes grow-fade {
-  0% {
-    opacity: 0;
-    transform: scale(0.9);
-  }
-  20% {
-    opacity: 0.7;
-  }
-  100% {
-    opacity: 0;
-    transform: scale(2);
-  }
-}
-
-.animate-pipe-down {
-  animation: pipe-down 3s linear both infinite;
-}
-
-@keyframes pipe-down {
-  0% {
-    transform: translateY(0);
-    opacity: 0;
-  }
-  20% {
-    transform: translateY(50%);
-    opacity: 1;
-  }
-  40% {
-    transform: translateY(100%);
-    opacity: 0.5;
-  }
-  100% {
-    transform: translateY(100%);
-    opacity: 0;
-  }
-}
-
-.animate-spin-slow {
-  animation: spin 2s linear infinite;
-}
-
-@theme {
-  --animate-pulse-zoom: pulse-zoom 3s ease-in-out infinite both;
-
-  @keyframes pulse-zoom {
-    0%, 100% {
-      transform: scale(0);
-      opacity: 0;
-    }
-    50% {
-      transform: scale(1);
-      opacity: 1;
-    }
-  }
-}
-
-/* Images */
-
-html.dark .light-only {
-  display: none !important;
-}
-
-html:not(.dark) .dark-only {
-  display: none !important;
-}
-
-img.small {
-  max-width: 500px;
-  margin: 0 auto;
-}

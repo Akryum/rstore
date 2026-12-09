@@ -1,0 +1,120 @@
+/**
+ * Doc content typography: heavy tight Inter headings, warm body text,
+ * red links, cream inline code, page eyebrow (see `DocEyebrow.vue`).
+ */
+
+body {
+  font-feature-settings: 'cv11', 'ss01';
+}
+
+.vp-doc {
+  color: var(--rs-fg);
+}
+
+.vp-doc h1,
+.vp-doc h2,
+.vp-doc h3,
+.vp-doc h4,
+.vp-doc h5,
+.vp-doc h6 {
+  font-family: var(--rs-font-display);
+  color: var(--rs-heading);
+}
+
+.vp-doc h1 {
+  font-size: clamp(2.5rem, 4vw + 1rem, 4.25rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+/* No top rule above h2: the heavy weight is enough of a section break. */
+.vp-doc h2 {
+  margin: 3.5rem 0 1.25rem;
+  border-top: none;
+  padding-top: 0;
+  font-size: clamp(1.75rem, 1.5vw + 1.25rem, 2.375rem);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+
+.vp-doc h2 .header-anchor {
+  top: 0;
+}
+
+.vp-doc h3 {
+  margin-top: 2.5rem;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+}
+
+.vp-doc h4 {
+  font-size: 1.1875rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.vp-doc .header-anchor {
+  color: var(--rs-red);
+}
+
+.vp-doc p,
+.vp-doc li {
+  font-size: 1.0625rem;
+}
+
+/* Lead paragraph right after the page title. */
+.vp-doc h1 + p {
+  margin-top: 1.375rem;
+  font-size: 1.25rem;
+  line-height: 1.55;
+}
+
+.vp-doc strong {
+  font-weight: 700;
+  color: var(--rs-heading);
+}
+
+.vp-doc a {
+  font-weight: 600;
+  color: var(--rs-red-text);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: rgb(217 57 31 / 40%);
+}
+
+.vp-doc a:hover {
+  color: var(--rs-red);
+  text-decoration-color: currentColor;
+}
+
+/* Inline code: darker cream chip in mono. */
+.vp-doc :not(pre) > code {
+  border-radius: 6px;
+  padding: 0.125rem 0.4375rem;
+}
+
+/* Blockquote: tinted block instead of a left rule. */
+.vp-doc blockquote {
+  border-left: none;
+  border-radius: 14px;
+  padding: 1rem 1.375rem;
+  background-color: var(--rs-cream-2);
+  color: var(--rs-fg);
+}
+
+.vp-doc hr {
+  border-top: 2px solid var(--rs-line);
+}
+
+.vp-doc ::selection {
+  background-color: rgb(233 168 32 / 45%);
+}
+
+/* Page eyebrow above the title: name of the current sidebar group. */
+.rs-doc-eyebrow {
+  margin-bottom: 0.75rem;
+}

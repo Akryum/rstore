@@ -1,0 +1,57 @@
+/**
+ * Flat tables: no cell borders nor zebra stripes, 2px ink/20% row rules
+ * and mono small-caps teal header labels.
+ */
+
+.vp-doc table {
+  margin: 1.75rem 0;
+}
+
+/* Full content width on larger screens; narrow screens keep the default
+   block display so wide tables scroll horizontally. */
+@media (min-width: 48rem) {
+  .vp-doc table {
+    display: table;
+    width: 100%;
+  }
+}
+
+.vp-doc tr,
+.vp-doc tr:nth-child(2n) {
+  border-top: none;
+  background-color: transparent;
+}
+
+.vp-doc th,
+.vp-doc td {
+  border: none;
+  border-bottom: 2px solid var(--rs-line);
+  padding: 0.75rem 2rem 0.75rem 0;
+}
+
+.vp-doc th:last-child,
+.vp-doc td:last-child {
+  padding-right: 0;
+}
+
+.vp-doc th {
+  padding-bottom: 0.625rem;
+  background-color: transparent;
+  font-family: var(--rs-font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--rs-label);
+}
+
+.vp-doc td {
+  font-size: 1rem;
+  color: var(--rs-fg);
+}
+
+/* Inline code in cells reads as plain bold mono, like in the poster. */
+.vp-doc td code {
+  font-weight: 700;
+}

@@ -1,0 +1,85 @@
+/**
+ * Sidebar: darker cream column under the navbar, mono teal group labels,
+ * rounded items and a solid red active item with cream text.
+ *
+ * Selectors are prefixed with `.Layout` so they outrank the default theme's
+ * scoped styles.
+ */
+
+@media (min-width: 60rem) {
+  /* Start the column below the full-width navbar instead of painting a
+     sidebar-colored "curtain" behind the logo. */
+  .Layout .VPSidebar {
+    top: calc(var(--vp-layout-top-height, 0px) + var(--vp-nav-height));
+    padding-top: 2.25rem;
+  }
+
+  .Layout .VPSidebar .curtain {
+    display: none;
+  }
+}
+
+/* No rules between groups: spacing alone separates them. */
+.Layout .VPSidebar .group + .group {
+  border-top: none;
+  padding-top: 0;
+}
+
+/* Hide the thin colored indicator bar of nested active items. */
+.Layout .VPSidebarItem .indicator {
+  display: none;
+}
+
+/* Group titles (level-0 items that are not links) as mono eyebrows. */
+.Layout .VPSidebarItem.level-0:not(.is-link) > .item > .text {
+  padding: 0 0.875rem 0.375rem;
+  font-family: var(--rs-font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--rs-label);
+}
+
+.Layout .VPSidebarItem.level-0:not(.is-link) > .item > .caret {
+  color: var(--rs-label);
+}
+
+/* Every link row: rounded pill-ish block. */
+.Layout .VPSidebarItem.is-link > .item > .link {
+  margin: 1px 0;
+  padding: 0.3125rem 0.875rem;
+  border-radius: 8px;
+  transition: background-color 0.2s;
+}
+
+.Layout .VPSidebarItem.is-link > .item > .link > .text {
+  padding: 0;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--vp-c-text-2);
+}
+
+.Layout .VPSidebarItem.is-link:not(.is-active) > .item > .link:hover {
+  background-color: var(--vp-c-default-soft);
+}
+
+.Layout .VPSidebarItem.is-link:not(.is-active) > .item > .link:hover > .text {
+  color: var(--rs-heading);
+}
+
+/* Active page: solid red block with cream text. */
+.Layout .VPSidebarItem.is-link.is-active > .item > .link {
+  background-color: var(--rs-red);
+}
+
+.Layout .VPSidebarItem.is-link.is-active > .item > .link > .text {
+  font-weight: 800;
+  color: var(--rs-cream);
+}
+
+/* Nested (level-2+) items: indent without a vertical guide line. */
+.Layout .VPSidebarItem.level-1 .items {
+  border-left: none;
+  padding-left: 0.75rem;
+}

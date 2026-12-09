@@ -37,6 +37,8 @@
     "@akryum/sheep": "catalog:",
     "@antfu/eslint-config": "catalog:",
     "@arethetypeswrong/cli": "catalog:",
+    "@fontsource-variable/inter": "catalog:",
+    "@fontsource-variable/jetbrains-mono": "catalog:",
     "@iconify-json/lucide": "catalog:",
     "@iconify/vue": "catalog:",
     "@playwright/test": "catalog:",

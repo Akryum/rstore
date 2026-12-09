@@ -1,0 +1,225 @@
+/**
+ * Top navbar: full-width cream bar with a 3px ink rule, the CSS logo mark,
+ * a pill search button and red-underlined active nav items.
+ *
+ * Selectors are prefixed with `.VPNav` so they outrank the default theme's
+ * scoped styles (`.class[data-v-xxx]`).
+ */
+
+/* The bar spans the full width on doc pages too (the sidebar starts below
+   it), so the background surface and the rule both start at the left edge. */
+.VPNav .VPNavBar.has-sidebar {
+  --vp-nav-col-offset: 0px;
+}
+
+/* Heavy ink rule under the bar (replaces the 1px divider). */
+.VPNav .VPNavBar .divider {
+  height: 3px;
+}
+
+.VPNav .VPNavBar .divider::before {
+  display: none;
+}
+
+.VPNav .VPNavBar .divider-line {
+  height: 3px;
+  background-color: var(--vp-nav-divider-color);
+}
+
+/* Logo: CSS mark (injected through the `nav-bar-title-before` slot) and
+   bold lowercase word mark. */
+.VPNav .VPNavBarTitle .title {
+  gap: 0.625rem;
+  font-family: var(--rs-font-display);
+  font-size: 1.625rem;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  color: var(--rs-heading);
+}
+
+.VPNav .VPNavBarTitle .rs-logo-mark {
+  font-size: 1.625rem;
+}
+
+/* Pill search button */
+.VPNav .VPNavBarSearchButton {
+  color: var(--rs-heading);
+}
+
+@media (min-width: 48rem) {
+  .VPNav .VPNavBarSearchButton {
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-width: 15rem;
+    height: 2.5rem;
+    padding: 0 0.5rem 0 1.125rem;
+    border: 2px solid var(--rs-stroke);
+    border-radius: 999px;
+    background-color: transparent;
+    color: var(--rs-muted);
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .VPNav .VPNavBarSearchButton:hover {
+    border-color: var(--rs-red);
+    color: var(--rs-heading);
+  }
+
+  .VPNav .VPNavBarSearchButton .vpi-search {
+    display: none;
+  }
+
+  .VPNav .VPNavBarSearchButton .text {
+    flex-grow: 1;
+    text-align: left;
+    font-size: 0.9375rem;
+  }
+
+  .VPNav .VPNavBarSearchButton .keys {
+    border: 2px solid var(--rs-line);
+    border-radius: 6px;
+    font-family: var(--rs-font-mono);
+    font-size: 0.75rem;
+    color: var(--rs-muted);
+  }
+}
+
+@media (min-width: 60rem) {
+  .VPNav .VPNavBarSearchButton {
+    min-width: 20rem;
+  }
+}
+
+/* Nav links: ink text, red 3px underline for the active section. */
+.VPNav .VPNavBarMenuLink,
+.VPNav .VPNavBarMenu .VPFlyout .button .text {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--rs-heading);
+}
+
+.VPNav .VPNavBarMenuLink span {
+  padding: 0.25rem 0 0.125rem;
+  border-bottom: 3px solid transparent;
+  transition: border-color 0.2s;
+}
+
+.VPNav .VPNavBarMenuLink:hover {
+  color: var(--rs-heading);
+}
+
+.VPNav .VPNavBarMenuLink:hover span {
+  border-bottom-color: var(--rs-line);
+}
+
+.VPNav .VPNavBarMenuLink.active,
+.VPNav .VPNavBarMenu .VPFlyout.active .button .text {
+  color: var(--rs-heading);
+}
+
+.VPNav .VPNavBarMenuLink.active span {
+  border-bottom-color: var(--rs-red);
+}
+
+/* Flyout panels (Plugins menu, "..." menu): flat card with hard shadow. */
+.VPNav .VPFlyout .menu .VPMenu {
+  border: 2px solid var(--rs-ink);
+  border-radius: 12px;
+  background-color: var(--rs-bg);
+  box-shadow: 6px 6px 0 var(--rs-ink);
+}
+
+.dark .VPNav .VPFlyout .menu .VPMenu {
+  border-color: var(--rs-stroke);
+  box-shadow: 6px 6px 0 #000;
+}
+
+.VPNav .VPMenu .VPMenuLink .link {
+  border-radius: 8px;
+  font-weight: 600;
+  color: var(--rs-fg);
+}
+
+.VPNav .VPMenu .VPMenuLink .link:hover {
+  background-color: var(--rs-cream-2);
+  color: var(--rs-red-text);
+}
+
+.VPNav .VPMenu .VPMenuLink .link.active {
+  background-color: var(--rs-red);
+  color: var(--rs-cream);
+}
+
+/*
+ * Appearance switch: outlined track with an inset knob. The track is 44x24 with a 2px
+ * border, so the 16px knob sits 2px inside it (top/left are relative to the padding box)
+ * and slides 20px in dark mode. VitePress sizes the default switch at 40x22 with an
+ * 18px knob, which collided with our thicker border.
+ */
+.VPNav .VPSwitch {
+  width: 44px;
+  height: 24px;
+  border: 2px solid var(--rs-stroke);
+  background-color: transparent;
+  box-sizing: border-box;
+}
+
+.VPNav .VPSwitch:hover {
+  border-color: var(--rs-red);
+}
+
+.VPNav .VPSwitch .check {
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  background-color: var(--rs-ink);
+  box-shadow: none;
+}
+
+.VPNav .VPSwitch .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.VPNav .VPSwitch .icon [class^='vpi-'] {
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  color: var(--rs-cream);
+}
+
+.dark .VPNav .VPSwitch .check {
+  background-color: var(--rs-cream);
+}
+
+.dark .VPNav .VPSwitchAppearance .check {
+  transform: translateX(20px);
+}
+
+.dark .VPNav .VPSwitch .icon [class^='vpi-'] {
+  color: var(--rs-ink);
+}
+
+/* Mobile full-screen menu */
+.VPNavScreen .VPNavScreenMenuLink,
+.VPNavScreen .VPNavScreenMenuGroup {
+  border-bottom-color: var(--rs-line);
+  font-weight: 600;
+}
+
+/* Mobile "Menu / On this page" bar under the navbar */
+.VPLocalNav {
+  border-bottom: 2px solid var(--rs-line);
+}
+
+.VPLocalNav .menu,
+.VPLocalNav .VPLocalNavOutlineDropdown button {
+  font-family: var(--rs-font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--rs-label);
+}

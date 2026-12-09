@@ -1,0 +1,140 @@
+/**
+ * Public utility classes shared by the docs theme and the home page.
+ * The token contract is documented in `../style.css`.
+ */
+
+/* Mono small-caps label, used for section eyebrows and sidebar groups. */
+.rs-eyebrow {
+  font-family: var(--rs-font-mono);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--rs-label);
+}
+
+/* Heavy, tightly tracked display heading. Size is left to the caller. */
+.rs-display {
+  font-family: var(--rs-font-display);
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  color: var(--rs-heading);
+}
+
+/* Pill button base; combine with `.rs-pill-solid` or `.rs-pill-outline`. */
+.rs-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  font-family: var(--rs-font-body);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s, transform 0.2s;
+}
+
+.rs-pill:active {
+  transform: translate(1px, 1px);
+}
+
+.rs-pill-solid {
+  border-color: var(--rs-ink);
+  background-color: var(--rs-ink);
+  color: var(--rs-cream);
+}
+
+.rs-pill-solid:hover {
+  border-color: var(--rs-red);
+  background-color: var(--rs-red);
+  color: var(--rs-cream);
+}
+
+/* In dark mode an ink pill would melt into the page: invert it to cream. */
+.dark .rs-pill-solid {
+  border-color: var(--rs-cream);
+  background-color: var(--rs-cream);
+  color: var(--rs-ink);
+}
+
+.dark .rs-pill-solid:hover {
+  border-color: var(--rs-red);
+  background-color: var(--rs-red);
+  color: var(--rs-cream);
+}
+
+.rs-pill-outline {
+  border-color: var(--rs-stroke);
+  background-color: transparent;
+  color: var(--rs-heading);
+}
+
+.rs-pill-outline:hover {
+  border-color: var(--rs-red);
+  color: var(--rs-red-text);
+}
+
+/* Deep teal code window with ink border and hard offset shadow. */
+.rs-code-window {
+  overflow: hidden;
+  border: 3px solid var(--rs-ink);
+  border-radius: 14px;
+  background-color: var(--rs-teal-deep);
+  box-shadow: var(--rs-shadow-hard);
+  color: var(--rs-cream);
+  font-family: var(--rs-font-mono);
+}
+
+/* Optional dark header strip of `.rs-code-window` (file name, language...). */
+.rs-code-window-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1.25rem;
+  background-color: var(--rs-ink);
+  color: #9fb3b0;
+  font-family: var(--rs-font-mono);
+  font-size: 0.8125rem;
+}
+
+/**
+ * The rstore mark: a red body with an ink arm (cream on dark surfaces).
+ * Each part is an SVG shape used as a mask so colors follow the tokens.
+ * Size it with `font-size` (the mark is 1em tall and about 0.65em wide).
+ */
+.rs-logo-mark {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 0.647em;
+  height: 1em;
+}
+
+.rs-logo-mark::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: var(--rs-red);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='45 8 119 184'%3E%3Cpath d='M69.57,34.31 L78.79,36.67 L162.72,143.82 L128.78,192.09 L58.72,103.6 C36,74.53 46.69,62.4 56.27,57.12 Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+.rs-logo-mark::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: var(--rs-logo-arm, var(--rs-stroke));
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='45 8 119 184'%3E%3Cpath d='M163,8 L163,58 L72.69,58 C62.49,58.29 49.91,57.32 45.96,68.73 L60.84,25.67 C65.59,11.81 70.36,8 86.64,8 Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+/* Logotype: the leading `r` is set apart from `store` in red. */
+.rs-wordmark-r {
+  color: var(--rs-red);
+}

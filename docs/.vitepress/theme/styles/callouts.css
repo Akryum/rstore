@@ -1,0 +1,85 @@
+/**
+ * Spot illustration of each callout kind (`public/illustrations/callouts`),
+ * drawn for that kind's background. Decorative only: a floated `::before`
+ * pseudo-element (never read by assistive tech) at the top-right corner, so
+ * the title and text wrap around it and use the full width below it.
+ * Info and details change background in dark mode and ship a `-dark` file;
+ * the other kinds keep the same background in both themes.
+ */
+
+.vp-doc .custom-block {
+  --rs-callout-art-size: 4rem;
+  /* Contain the float so short callouts grow to the art's height. */
+  display: flow-root;
+}
+
+@media (min-width: 40rem) {
+  .vp-doc .custom-block {
+    --rs-callout-art-size: 5.5rem;
+  }
+}
+
+.vp-doc .custom-block::before {
+  content: '';
+  float: right;
+  width: var(--rs-callout-art-size);
+  height: var(--rs-callout-art-size);
+  /* Pull into the padding corner, keep a gap to the wrapped text. */
+  margin: -0.5rem -0.75rem -0.75rem 1rem;
+  background: var(--rs-callout-art) center / contain no-repeat;
+}
+
+.vp-doc .custom-block.tip {
+  --rs-callout-art: url('/illustrations/callouts/callout-tip.svg');
+}
+
+.vp-doc .custom-block.info {
+  --rs-callout-art: url('/illustrations/callouts/callout-info.svg');
+}
+
+.vp-doc .custom-block.note {
+  --rs-callout-art: url('/illustrations/callouts/callout-note.svg');
+}
+
+.vp-doc .custom-block.important {
+  --rs-callout-art: url('/illustrations/callouts/callout-important.svg');
+}
+
+.vp-doc .custom-block.warning {
+  --rs-callout-art: url('/illustrations/callouts/callout-warning.svg');
+}
+
+.vp-doc .custom-block.danger {
+  --rs-callout-art: url('/illustrations/callouts/callout-danger.svg');
+}
+
+.vp-doc .custom-block.caution {
+  --rs-callout-art: url('/illustrations/callouts/callout-caution.svg');
+}
+
+.vp-doc .custom-block.details {
+  --rs-callout-art: url('/illustrations/callouts/callout-details.svg');
+}
+
+.dark .vp-doc .custom-block.info {
+  --rs-callout-art: url('/illustrations/callouts/callout-info-dark.svg');
+}
+
+.dark .vp-doc .custom-block.details {
+  --rs-callout-art: url('/illustrations/callouts/callout-details-dark.svg');
+}
+
+/* Closed details: smaller art, so the summary row stays compact. */
+.vp-doc details.custom-block:not([open])::before {
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-block: -0.75rem;
+}
+
+/* Narrow screens: code blocks drop below the art instead of squeezing. */
+@media (max-width: 39.99rem) {
+  .vp-doc .custom-block div[class*='language-'],
+  .vp-doc .custom-block .vp-code-group {
+    clear: right;
+  }
+}

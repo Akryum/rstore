@@ -1,0 +1,50 @@
+/**
+ * "On this page" aside outline: mono eyebrow title, wrapping links,
+ * bold red active entry. No left rail nor marker bar.
+ */
+
+.Layout .VPDocAsideOutline .content {
+  border-left: none;
+  padding-left: 0;
+}
+
+.Layout .VPDocAsideOutline .outline-marker {
+  display: none;
+}
+
+.Layout .VPDocAsideOutline .outline-title {
+  margin-bottom: 0.5rem;
+  font-family: var(--rs-font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 3px;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: var(--rs-label);
+}
+
+/* Long titles wrap instead of being truncated with an ellipsis. */
+.Layout .VPDocAsideOutline .outline-link {
+  padding: 0.3125rem 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  white-space: normal;
+  color: var(--rs-muted);
+}
+
+.Layout .VPDocAsideOutline .outline-link:hover {
+  color: var(--rs-heading);
+}
+
+.Layout .VPDocAsideOutline .outline-link.active {
+  font-weight: 800;
+  color: var(--rs-red-text);
+}
+
+/* Mobile outline dropdown panel */
+.VPLocalNavOutlineDropdown .items {
+  border: 2px solid var(--rs-ink);
+  border-radius: 12px;
+  background-color: var(--rs-bg);
+  box-shadow: 6px 6px 0 var(--rs-ink);
+}

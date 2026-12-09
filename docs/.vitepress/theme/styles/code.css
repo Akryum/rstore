@@ -1,0 +1,146 @@
+/**
+ * Code blocks as poster "code windows": deep teal body, 3px ink border,
+ * 14px radius, hard ink offset shadow and a dark header strip carrying the
+ * language label. Code groups share the same frame, their tabs being the
+ * header strip. Token colors come from the custom Shiki theme
+ * (`../shiki-theme.ts`).
+ */
+
+.vp-doc {
+  /* Height of the dark header strip of single code blocks. */
+  --rs-code-header-height: 2.375rem;
+  /* Hard shadow offset: smaller on narrow screens to stay in the gutter. */
+  --rs-code-shadow-offset: 6px;
+  /* Same semi-transparent black shadow in both themes. */
+  --rs-code-shadow-color: rgb(0 0 0 / 35%);
+}
+
+@media (min-width: 40rem) {
+  .vp-doc {
+    --rs-code-shadow-offset: 10px;
+  }
+}
+
+/* Shared frame of standalone code blocks and code groups. */
+.vp-doc div[class*='language-']:not(.vp-code-group div),
+.vp-doc .vp-code-group {
+  margin: 1.5rem var(--rs-code-shadow-offset) 1.5rem 0;
+  border: 3px solid var(--rs-ink);
+  border-radius: 14px;
+  box-shadow: var(--rs-code-shadow-offset) var(--rs-code-shadow-offset) 0 var(--rs-code-shadow-color);
+}
+
+/* The frame clips; horizontal scrolling happens inside `pre`. */
+.vp-doc div[class*='language-']:not(.vp-code-group div) {
+  overflow: hidden;
+  padding-top: var(--rs-code-header-height);
+}
+
+/* Header strip drawn behind the language label. */
+.vp-doc div[class*='language-']:not(.vp-code-group div)::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: var(--rs-code-header-height);
+  background-color: var(--vp-code-tab-bg);
+}
+
+/* Language label sits in the strip, top-left. */
+.vp-doc div[class*='language-'] > span.lang {
+  top: 0;
+  right: auto;
+  left: 1.25rem;
+  font-family: var(--rs-font-mono);
+  font-size: 0.75rem;
+  line-height: var(--rs-code-header-height);
+}
+
+/* Copy button lives in the strip too, so it never covers code. */
+.vp-doc div[class*='language-'] > button.copy {
+  top: calc((var(--rs-code-header-height) - 1.75rem) / 2);
+  right: 0.5rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 6px;
+  background-size: 1rem;
+}
+
+.vp-doc div[class*='language-'] > button.copy.copied::before,
+.vp-doc div[class*='language-'] > button.copy:hover.copied::before {
+  height: 1.75rem;
+  border-radius: 6px 0 0 6px;
+}
+
+/* The label stays visible on hover: the copy button no longer overlaps it. */
+.vp-doc [class*='language-']:hover > button.copy + span.lang,
+.vp-doc [class*='language-'] > button.copy:focus + span.lang {
+  opacity: 1;
+}
+
+.vp-doc [class*='language-'] pre {
+  padding: 1.25rem 0 1.375rem;
+}
+
+.vp-doc [class*='language-'] code {
+  padding: 0 1.5rem;
+}
+
+/* Show operators as typed (`=>`, `!==`), not as JetBrains Mono ligatures. */
+.vp-doc code {
+  font-variant-ligatures: none;
+}
+
+/* Line numbers gutter: ink rule on the right edge is a divider, not an accent. */
+.vp-doc .line-numbers-wrapper {
+  top: var(--rs-code-header-height);
+  border-right-color: rgb(241 230 200 / 12%);
+}
+
+/* Code groups: the frame clips the tabs + blocks. */
+.vp-doc .vp-code-group {
+  overflow: hidden;
+  background-color: var(--vp-code-block-bg);
+}
+
+.vp-doc .vp-code-group .tabs {
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.vp-doc .vp-code-group .tabs label {
+  font-family: var(--rs-font-mono);
+  font-size: 0.8125rem;
+  line-height: 2.75rem;
+}
+
+.vp-doc .vp-code-group div[class*='language-'] {
+  margin: 0;
+  border-radius: 0;
+}
+
+/* Tabs already name the block, the language label would be redundant. */
+.vp-doc .vp-code-group div[class*='language-'] > span.lang {
+  display: none;
+}
+
+.vp-doc .vp-code-group div[class*='language-'] > button.copy {
+  top: 0.5rem;
+}
+
+/* Stacked blocks (and code groups) keep their own spacing for the shadow. */
+.vp-doc div[class*='language-'] + div[class*='language-'] {
+  margin-top: 1.5rem;
+}
+
+/* Inside callouts, keep the frame but tighten spacing. */
+.vp-doc .custom-block div[class*='language-']:not(.vp-code-group div),
+.vp-doc .custom-block .vp-code-group {
+  margin: 0.75rem var(--rs-code-shadow-offset) 0.75rem 0;
+}
+
+.vp-doc .custom-block .vp-code-group .tabs {
+  border-radius: 0;
+}

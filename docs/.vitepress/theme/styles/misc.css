@@ -1,0 +1,95 @@
+/**
+ * Smaller pieces: doc footer (edit link, prev/next pager), local search
+ * modal, badges and image helpers.
+ */
+
+/* Prev / next pager: outlined cards with a hard shadow on hover. */
+.Layout .VPDocFooter .prev-next {
+  border-top: 2px solid var(--rs-line);
+}
+
+.Layout .VPDocFooter .pager-link {
+  border: 2px solid var(--rs-stroke);
+  border-radius: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+
+.Layout .VPDocFooter .pager-link:hover {
+  border-color: var(--rs-stroke);
+  box-shadow: 6px 6px 0 var(--rs-red);
+  transform: translate(-2px, -2px);
+}
+
+.Layout .VPDocFooter .pager-link .desc {
+  font-family: var(--rs-font-mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--rs-label);
+}
+
+.Layout .VPDocFooter .pager-link .title {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--rs-heading);
+}
+
+.Layout .VPDocFooter .edit-link-button {
+  color: var(--rs-red-text);
+}
+
+/* Local search modal: framed like a code window, cream surface. */
+body .VPLocalSearchBox .shell {
+  border: 3px solid var(--rs-ink);
+  border-radius: 14px;
+  box-shadow: 10px 10px 0 var(--rs-ink);
+}
+
+.dark body .VPLocalSearchBox .shell {
+  border-color: var(--rs-stroke);
+  box-shadow: 10px 10px 0 #000;
+}
+
+body .VPLocalSearchBox .search-bar {
+  border: 2px solid var(--rs-stroke);
+  border-radius: 999px;
+}
+
+body .VPLocalSearchBox .search-bar:focus-within {
+  border-color: var(--rs-red);
+}
+
+body .VPLocalSearchBox .result {
+  border-radius: 10px;
+}
+
+body .VPLocalSearchBox .result.selected {
+  border-width: 2px;
+}
+
+/* Badges: solid poster chips. */
+.VPBadge {
+  border-radius: 6px;
+  font-family: var(--rs-font-mono);
+  font-weight: 700;
+}
+
+/* Image helpers used in the markdown content. */
+html.dark .light-only {
+  display: none !important;
+}
+
+html:not(.dark) .dark-only {
+  display: none !important;
+}
+
+img.small {
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+/* Badges inside tight headings must not inherit the negative tracking. */
+.vp-doc .VPBadge {
+  letter-spacing: 0;
+}

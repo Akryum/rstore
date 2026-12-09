@@ -1,0 +1,133 @@
+/**
+ * Custom containers (::: tip, warning, danger, info, details and GitHub
+ * alerts) as poster cards: bold flat background, 3px ink border, 14px radius
+ * and the semi-transparent hard shadow of code blocks, heavy display title.
+ * Each kind sets its background / text / title pair below; inline code and
+ * links reuse the text color so they keep the block's contrast (WCAG AA).
+ * Spot illustrations live in `callouts.css`.
+ */
+
+:root {
+  --vp-custom-block-font-size: 1rem;
+  --vp-custom-block-code-font-size: 0.875rem;
+
+  /* Inline code chip on dark and light backgrounds. */
+  --rs-callout-chip-on-dark: rgb(0 0 0 / 24%);
+  --rs-callout-chip-on-light: rgb(24 24 24 / 10%);
+
+  --vp-custom-block-tip-bg: #17707a;
+  --vp-custom-block-tip-text: #f4ead5;
+  --vp-custom-block-tip-code-bg: var(--rs-callout-chip-on-dark);
+
+  --vp-custom-block-info-bg: #e8dbb6;
+  --vp-custom-block-info-text: #181818;
+  --vp-custom-block-info-code-bg: var(--rs-callout-chip-on-light);
+
+  --vp-custom-block-note-bg: #0e5560;
+  --vp-custom-block-note-text: #f4ead5;
+  --vp-custom-block-note-code-bg: var(--rs-callout-chip-on-dark);
+
+  --vp-custom-block-important-bg: #181818;
+  --vp-custom-block-important-text: #f4ead5;
+  --vp-custom-block-important-code-bg: rgb(244 234 213 / 14%);
+
+  --vp-custom-block-warning-bg: #e9a820;
+  --vp-custom-block-warning-text: #181818;
+  --vp-custom-block-warning-code-bg: var(--rs-callout-chip-on-light);
+
+  --vp-custom-block-danger-bg: #b8301a;
+  --vp-custom-block-danger-text: #f4ead5;
+  --vp-custom-block-danger-code-bg: var(--rs-callout-chip-on-dark);
+
+  --vp-custom-block-caution-bg: #8f2614;
+  --vp-custom-block-caution-text: #f4ead5;
+  --vp-custom-block-caution-code-bg: var(--rs-callout-chip-on-dark);
+
+  --vp-custom-block-details-bg: #e8dbb6;
+  --vp-custom-block-details-text: #181818;
+  --vp-custom-block-details-code-bg: var(--rs-callout-chip-on-light);
+}
+
+.dark {
+  /* Neutral blocks: lifted warm surface, the ink border would vanish. */
+  --vp-custom-block-info-bg: #262219;
+  --vp-custom-block-info-text: #e6dcc0;
+  --vp-custom-block-info-code-bg: rgb(241 230 200 / 10%);
+
+  --vp-custom-block-details-bg: #262219;
+  --vp-custom-block-details-text: #e6dcc0;
+  --vp-custom-block-details-code-bg: rgb(241 230 200 / 10%);
+
+  --vp-custom-block-warning-bg: #f2b632;
+}
+
+/* Per-kind title accent and border (default: text color, ink border). */
+.vp-doc .custom-block.note,
+.vp-doc .custom-block.caution {
+  --rs-callout-title: #f2b632;
+}
+
+.vp-doc .custom-block.important {
+  --rs-callout-title: #e9a820;
+}
+
+.dark .vp-doc .custom-block.important {
+  --rs-callout-title: #f2b632;
+  --rs-callout-border: #f2b632;
+}
+
+.dark .vp-doc .custom-block.info,
+.dark .vp-doc .custom-block.details {
+  --rs-callout-border: #3a3328;
+}
+
+.vp-doc .custom-block {
+  margin: 1.75rem var(--rs-code-shadow-offset) 1.75rem 0;
+  border: 3px solid var(--rs-callout-border, var(--rs-ink));
+  border-radius: 14px;
+  padding: 1rem 1.5rem;
+  box-shadow: var(--rs-code-shadow-offset) var(--rs-code-shadow-offset) 0 var(--rs-code-shadow-color);
+  line-height: 1.6;
+}
+
+.vp-doc .custom-block:has(> .custom-block-title, > summary) {
+  padding-top: 1.25rem;
+  padding-bottom: 1.25rem;
+}
+
+.vp-doc .custom-block p {
+  font-size: inherit;
+}
+
+.vp-doc .custom-block p + p {
+  margin: 0.625rem 0 0;
+}
+
+/* Heavy display title, like the headings. */
+.vp-doc .custom-block .custom-block-title,
+.vp-doc .custom-block.details summary {
+  margin-bottom: 0.25rem;
+  font-family: var(--rs-font-display);
+  font-size: 1.125rem;
+  font-weight: 900;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  color: var(--rs-callout-title, inherit);
+}
+
+/* Inline code and links take the block's text color on a tinted chip. */
+.vp-doc .custom-block code,
+.vp-doc .custom-block a:hover > code {
+  border-radius: 6px;
+  color: inherit;
+}
+
+.vp-doc .custom-block a,
+.vp-doc .custom-block a:hover {
+  color: inherit;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+}
+
+.vp-doc .custom-block a:hover {
+  text-decoration-color: currentColor;
+}

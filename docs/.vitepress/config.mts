@@ -3,6 +3,7 @@ import { fileURLToPath, URL } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import { templateCompilerOptions } from '@tresjs/core'
 import { defineConfig } from 'vitepress'
+import { rstoreShikiTheme } from './theme/shiki-theme'
 
 const MARKERS: Record<string, 'add' | 'remove'> = {
   '// [!code ++]': 'add',
@@ -13,10 +14,12 @@ const MARKERS: Record<string, 'add' | 'remove'> = {
 export default defineConfig({
   title: 'rstore',
   description: 'Reactive store',
+  head: [['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }]],
   vue: templateCompilerOptions,
   themeConfig: {
     // https://vitepress.dev/reference/default-theme-config
-    logo: '/logo.svg',
+    // The logo mark and logotype are rendered by the theme (`.rs-logo-mark`, `.rs-wordmark`).
+    siteTitle: false,
 
     nav: [
       { text: 'Guide', link: '/guide/getting-started' },
@@ -130,6 +133,8 @@ export default defineConfig({
   },
 
   markdown: {
+    // Code blocks always sit on a deep teal window: one theme for both modes
+    theme: rstoreShikiTheme,
     codeTransformers: [
       {
         line(line) {
