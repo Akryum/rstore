@@ -111,7 +111,7 @@ export default definePlugin({
 
 ## Hooks
 
-Hooks are the primary way to extend the functionality of the store. They allow you to run custom code at different points in the lifecycle of the store. The hooks are called in the order they are defined.
+Hooks are the primary way to extend the functionality of the store. They allow you to run custom code at different points in the lifecycle of the store. Callbacks of a hook are called in plugin order (see [Category](#category) and [Sorting plugins](#sorting-plugins)).
 
 To register a callback to a hook, you can use the `pluginApi.hook` method that takes the name of the hook and a callback function.
 
@@ -141,41 +141,17 @@ export default definePlugin({
 })
 ```
 
-Explore the [Plugin hooks](./hooks.md) for a complete list of available hooks.
+Explore the [Plugin hooks](./hooks.md) for the list of available hooks, grouped by category.
 
-### Aborting hook <Badge text="New in v0.7" />
-
-You can abort most hooks by calling either `setResult()` with a non-null/non-empty value or `abort()`. This stops remaining plugins for the same hook. It is useful to short-circuit data flow (for example, cache hit so no remote call).
-
-```ts
-pluginApi.hook('fetchFirst', async (payload) => {
-  // If the item is non-null,
-  // remaining `fetchFirst` hooks will not be called
-  payload.setResult(cache.get(payload.key))
-})
-```
-
-::: tip
-You can prevent this behavior by setting `abort: false` to the second argument of `setResult()`.
-
-```ts
-payload.setResult(cache.get(payload.key), { abort: false })
-```
-
+::: info Collection hooks vs plugin hooks
+The `hooks` option of a collection uses short names such as `create`, `update` and `delete`, while plugin hooks are named `createItem`, `updateItem` and `deleteItem`. A built-in plugin forwards the collection hooks to the plugin hooks. See [Collection hooks and plugin hooks](./hooks.md#collection-hooks-vs-plugin-hooks).
 :::
 
-```ts
-pluginApi.hook('fetchFirst', async (payload) => {
-  if (payload.collection.name === 'SomeSpecialCollection') {
-    // Do something special here
-    await doSomethingSpecial()
-    // Remaining `fetchFirst` hooks will not be called
-    payload.abort()
-  }
-})
-```
+### Aborting hooks {#aborting-hooks}
 
-See also [Category](#category) and [Sorting plugins](#sorting-plugins). Learn more in [Hooks](./hooks.md#aborting).
+Several plugins can handle the same collections. Most data hooks can stop the remaining callbacks with `abort()`, or by calling `setResult()` with a non-null/non-empty value, which is useful to short-circuit data flow (for example a cache hit so no remote call). See [Aborting](./hooks.md#aborting) for the hooks that support it and for `{ abort: false }`.
+
+See also [Category](#category) and [Sorting plugins](#sorting-plugins).
 
 ## Scope ID
 
@@ -269,3 +245,9 @@ Prioritization is done in the following order:
 - `before.categories` and `after.categories` have the next priority.
 - Default category order is applied last.
 :::
+
+## See also
+
+- [Plugin hooks](./hooks.md)
+- [Collection hooks](../schema/collection.md#collection-hooks)
+- [Federation and multi-source](../schema/federation.md)

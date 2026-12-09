@@ -4,7 +4,7 @@ Batching collects multiple operations that happen in the same tick and dispatche
 
 Batching is opt-in, off by default.
 
-## Enable batching
+## Enable batching {#enable-batching}
 
 Pass `batching: true` (or an options object) to `createStore`:
 
@@ -42,7 +42,7 @@ const store = await createStore({
 
 In a Nuxt app, set the same options under `rstore.store.batching` in `nuxt.config.ts`.
 
-### Debounce vs delay-from-first
+### Debounce vs delay-from-first {#debounce-vs-delay-from-first}
 
 The same `delay` value means different things depending on whether `maxWait` is set:
 
@@ -63,7 +63,7 @@ createStore({
 })
 ```
 
-## What can be batched
+## What can be batched {#what-can-be-batched}
 
 Only operations that carry enough information to reconcile results individually are eligible:
 
@@ -92,7 +92,7 @@ await store.todos.findFirst({ key: 'abc', batch: { group: 'tenantA' } })
 await store.todos.create({ title: 'Tenant-scoped' }, { batch: { group: 'tenantA' } })
 ```
 
-## Batch groups
+## Batch groups {#batch-groups}
 
 Operations sharing the same **group** are queued and flushed together. Operations in different groups are never mixed — each group has its own queue, timers, and size limit.
 
@@ -119,7 +119,7 @@ If `group` is omitted, operations join the `default` group.
 
 > Group names are opaque strings — use whatever naming convention fits your app.
 
-## How it works
+## How it works {#how-it-works}
 
 When batching is enabled, rstore collects eligible operations from the current tick into a queue. On flush, every operation is wrapped in a per-op handle with its own `setResult` / `setError`. The flush then walks through three tiers of hooks, with **each tier only seeing ops that weren't already resolved upstream**:
 
@@ -143,7 +143,7 @@ Each operation passed to a batch hook exposes:
 | `setError(error)` | Reject this op with an error. Siblings are unaffected. |
 | `resolved` | `true` once `setResult` or `setError` has been called. |
 
-### The unified `batch` hook
+### The unified `batch` hook {#batch-hook}
 
 Use this when a single request can carry both fetches and mutations (e.g. GraphQL).
 
@@ -176,7 +176,7 @@ payload.mutations // mutation ops only
 
 Ops the hook doesn't resolve fall through to `batchFetch` / `batchMutate`, then to the individual hooks. If nothing resolves an op, rstore rejects it with a descriptive error so callers never hang.
 
-### Per-collection `batchFetch`
+### Per-collection `batchFetch` {#batch-fetch}
 
 Called once per collection with every fetch op still unresolved after the unified `batch` hook.
 
@@ -196,7 +196,7 @@ hook('batchFetch', async (payload) => {
 })
 ```
 
-### Per-collection `batchMutate`
+### Per-collection `batchMutate` {#batch-mutate}
 
 Called once per `(collection, mutation type)` group with every unresolved mutation op.
 
@@ -252,7 +252,9 @@ Errors are also per-op: `op.setError(err)` rejects just that op without affectin
 - **Optimistic updates still work.** Each batched mutation adds its own optimistic cache layer before enqueueing and rolls it back on error.
 - **Mixing batching plugins.** Because resolution is per-op, a `batch` plugin that only handles GraphQL can coexist with a `batchFetch` plugin for REST endpoints — each just resolves the ops it owns and leaves the rest for the next hook tier.
 
-## See also
+## See also {#see-also}
 
-- Plugin hooks reference — [`batch`](../plugin/hooks.md), [`batchFetch`](../plugin/hooks.md), [`batchMutate`](../plugin/hooks.md)
+- Plugin hooks reference: [`batch`](../plugin/hooks/batch.md#batch), [`batchFetch`](../plugin/hooks/batch.md#batchfetch), [`batchMutate`](../plugin/hooks/batch.md#batchmutate)
 - [Fetch policies](./query.md#fetch-policy)
+- [Mutation](./mutation.md) and [Query](./query.md#batching)
+- [Nuxt Drizzle batching](../../plugins/nuxt-drizzle.md)

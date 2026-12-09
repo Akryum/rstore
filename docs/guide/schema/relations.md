@@ -315,3 +315,8 @@ const orderRelations = defineRelations(orderCollection, ({ collection }) => ({
   },
 }))
 ```
+
+## See also
+
+- [Form objects](../data/form.md#relational-editing) for editing relations in forms.
+- [Queries](../data/query.md) for loading related items.

@@ -1,8 +1,8 @@
-# Nuxt + Directus
+# Nuxt + Directus {#nuxt-directus}
 
-This is a Nuxt module to integrate rstore with [Directus](https://directus.io/docs/) directly.
+`@rstore/nuxt-directus` generates rstore collections from a [Directus](/plugins/directus/) instance and registers the Directus plugin in Nuxt. Queries, cache filtering, schema generation and options are shared with the Vite integration: see the [Directus connector](/plugins/directus/).
 
-1. Install the `@rstore/nuxt-directus` module:
+## Install {#install}
 
 ::: code-group
 
@@ -16,48 +16,31 @@ pnpm add @rstore/nuxt-directus
 
 :::
 
-2. Go in your Directus project instance with an admin user and create a new Admin Token.
+## Setup {#setup}
 
-![Directus Admin screenshot](./img/directus-admin-token.png)
+1. [Create an admin token](/plugins/directus/#admin-token) and store it in `.env`.
+2. Add the module and its options:
 
-::: tip Why the Admin Token is needed?
-This Admin Token will be used to automatically retrieve the collections in your Directus instance - then the module will generate from this introspection all of the necessary rstore collections for you.
-:::
-
-3. Create an `.env` entry with your Directus Admin Token:
-
-```txt
-DIRECTUS_TOKEN=<paste-your-token-here>
-```
-
-4. Configure Nuxt by adding the module and setting up the directus options in your `nuxt.config.ts` file:
-
-```ts
+```ts [nuxt.config.ts]
 export default defineNuxtConfig({
   modules: [
     '@rstore/nuxt-directus',
   ],
 
-  runtimeConfig: {
-    // Server-only
-    directusToken: process.env.DIRECTUS_TOKEN,
-  },
-
   rstoreDirectus: {
-    url: 'https://your-directus-instance.com', // The URL of your Directus instance
-    adminToken: process.env.DIRECTUS_TOKEN, // or use runtime config indirection
-    scopeId: 'rstore-directus', // Optional
+    url: 'https://your-directus-instance.com',
+    adminToken: process.env.DIRECTUS_TOKEN,
   },
 })
 ```
 
-::: warning
-Keep the admin token server-side only. Do not expose it in public runtime config.
-:::
+The module depends on `@rstore/nuxt` and introspects Directus at build time. When `url` or `adminToken` is missing it logs a warning and skips generation. See [Options](/plugins/directus/#options).
 
-5. Now you can use the `useStore` composable in your components to access the Directus collections:
+## Usage {#usage}
 
-```vue
+`Todos` is the Directus collection name exposed on the store:
+
+```vue [app.vue]
 <script lang="ts" setup>
 const store = useStore()
 
@@ -65,72 +48,18 @@ const filter = ref<'all' | 'unfinished' | 'finished'>('all')
 const { data: todos } = await store.Todos.query(q => q.many({
   filter: filter.value === 'all'
     ? undefined
-    : {
-        completed: {
-          _eq: filter.value === 'finished',
-        },
-      },
+    : { completed: { _eq: filter.value === 'finished' } },
 }))
 </script>
 ```
 
-In this example, `Todos` is the Directus collection name exposed on the store API. The query uses standard Directus [filter rules](https://docs.directus.io/reference/filter-rules), which are also computed client-side when rstore can safely evaluate them from the local cache.
+The query uses Directus [filter rules](https://docs.directus.io/reference/filter-rules), also evaluated client-side when the cache can do it safely. The module also auto-imports `useDirectus()`, which returns the Directus SDK client.
 
-## Query Options
+## Extension points {#hooks}
 
-You can use Directus [global query parameters](https://docs.directus.io/reference/query) directly in rstore find options:
+The module registers the Directus plugin through `@rstore/nuxt`, so it takes part in [plugin ordering](/guide/plugin/setup) and [hooks](/guide/plugin/hooks).
 
-```ts
-const { data: todos } = await store.Todos.query(q => q.many({
-  filter: {
-    completed: { _eq: false },
-  },
-  fields: ['id', 'title', 'completed'],
-  sort: ['-date_created'],
-  limit: 20,
-  offset: 0,
-}))
-```
+## See also {#see-also}
 
-Supported REST query options are:
-
-- `filter`
-- `fields`
-- `search`
-- `sort`
-- `limit`
-- `offset`
-- `page`
-- `deep`
-- `alias`
-- `backlink`
-- `version`
-- `versionRaw`
-
-rstore pagination options are also mapped to Directus requests: `pageIndex` and `pageSize` become `offset` and `limit` when explicit Directus pagination is not provided.
-
-## Cache Filtering
-
-The module evaluates supported Directus filters, sorting, and pagination locally when reading from the rstore cache. If a query cannot be evaluated safely, rstore falls through to a Directus fetch instead of returning a possibly incorrect cache result.
-
-Cache-side filtering supports scalar operators such as `_eq`, `_neq`, `_lt`, `_lte`, `_gt`, `_gte`, `_in`, `_nin`, `_null`, `_nnull`, string contains/starts/ends variants, `_between`, `_nbetween`, `_empty`, `_nempty`, `_regex`, `$NOW`, and Directus function parameters such as `year(date_created)`.
-
-These filters are sent to Directus but are not evaluated locally yet:
-
-- Relation filters
-- `$CURRENT_USER`, `$CURRENT_ROLE`, `$CURRENT_ROLES`, and `$CURRENT_POLICIES` dynamic variables
-- `$FOLLOW`
-- Geometry operators
-
-## Generated Schema
-
-At Nuxt build time, the module introspects Directus collections, fields, and relations with the admin token. It generates rstore collections with:
-
-- Primary key-aware `getKey` functions
-- Directus singleton metadata
-- TypeScript item interfaces from Directus fields
-- Safe one-to-many alias-side rstore relations
-
-Directus singleton collections are exposed as rstore collections with one stable local key. Reads use Directus singleton reads and updates use Directus singleton updates.
-
-For relations, the module keeps many-to-one foreign key fields as regular scalar fields. It only generates alias-side relations when Directus exposes a non-colliding alias field, which avoids replacing raw foreign keys with nested objects in the rstore cache.
+- [Directus connector](/plugins/directus/)
+- [Vite + Directus](/plugins/vite-directus)

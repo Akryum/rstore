@@ -1,8 +1,8 @@
-# Vite + Directus
+# Vite + Directus {#vite-directus}
 
-Use `@rstore/vite-directus` to generate rstore collections and a Directus plugin in a plain Vite/Vue app.
+`@rstore/vite-directus` generates rstore collections and a Directus plugin in a plain Vite/Vue app. Queries, cache filtering, schema generation and options are shared with the Nuxt integration: see the [Directus connector](/plugins/directus/).
 
-1. Install the packages:
+## Install {#install}
 
 ::: code-group
 
@@ -16,16 +16,11 @@ pnpm add @rstore/vue @rstore/directus @rstore/vite-directus
 
 :::
 
-2. Create a Directus admin token for build-time introspection.
+## Setup {#setup}
 
-```txt
-DIRECTUS_TOKEN=<paste-your-token-here>
-```
+[Create an admin token](/plugins/directus/#admin-token), then register the Vite plugin. See [Options](/plugins/directus/#options).
 
-3. Register the Vite plugin.
-
-```ts
-// vite.config.ts
+```ts [vite.config.ts]
 import { rstoreDirectus } from '@rstore/vite-directus'
 import { defineConfig } from 'vite'
 
@@ -34,19 +29,14 @@ export default defineConfig({
     rstoreDirectus({
       url: 'https://your-directus-instance.com',
       adminToken: process.env.DIRECTUS_TOKEN,
-      scopeId: 'rstore-directus',
     }),
   ],
 })
 ```
 
-::: warning
-Keep the admin token server-side only. The Vite plugin uses it during build-time introspection and does not emit it in generated runtime modules.
-:::
+Create the store with the generated schema and plugin:
 
-4. Create your rstore with the generated schema and plugin.
-
-```ts
+```ts [main.ts]
 import { createStore, RstorePlugin } from '@rstore/vue'
 import { directusPlugin, schema } from 'virtual:rstore-directus'
 import { createApp } from 'vue'
@@ -62,35 +52,32 @@ app.use(RstorePlugin, { store })
 app.mount('#app')
 ```
 
-The generated virtual modules are:
+The plugin throws when `url` or `adminToken` is missing.
 
-- `virtual:rstore-directus`: re-exports `schema`, `directus`, and `directusPlugin`
-- `virtual:rstore-directus/schema`: exports the typed generated rstore schema
-- `virtual:rstore-directus/plugin`: exports the Directus SDK client and rstore plugin
+## Virtual modules {#virtual-modules}
 
-By default, the plugin writes `rstore-directus.d.ts` in the Vite root so TypeScript can resolve the virtual modules. Use `dts: false` to disable declaration output, or pass a string path to write declarations elsewhere.
+- `virtual:rstore-directus`: re-exports `schema`, `directus` and `directusPlugin`.
+- `virtual:rstore-directus/schema`: the typed generated rstore schema.
+- `virtual:rstore-directus/plugin`: the Directus SDK client (`directus`) and the rstore plugin (`directusPlugin`).
 
-```ts
-rstoreDirectus({
-  url: 'https://your-directus-instance.com',
-  adminToken: process.env.DIRECTUS_TOKEN,
-  dts: 'src/rstore-directus.d.ts',
-})
-```
+The plugin writes `rstore-directus.d.ts` in the Vite root so TypeScript resolves the modules. Use `dts: false` to disable it, or a string path to write it elsewhere (for example `dts: 'src/rstore-directus.d.ts'`).
 
-Queries accept Directus global query parameters in rstore find options:
+## Usage {#usage}
 
 ```ts
-const store = useStore()
-
 const todos = await store.Todos.findMany({
-  filter: {
-    completed: { _eq: false },
-  },
+  filter: { completed: { _eq: false } },
   fields: ['id', 'title', 'completed'],
   sort: ['-date_created'],
   limit: 20,
 })
 ```
 
-Supported query and cache-filter behavior matches the Nuxt Directus module: Directus filters, sorting, pagination, singleton reads/updates, primary-key stripping, and safe alias-side relations are generated from Directus metadata.
+## Extension points {#hooks}
+
+Add your own rstore plugin next to `directusPlugin` in `createStore({ plugins })`; see [plugin ordering](/guide/plugin/setup) and [hooks](/guide/plugin/hooks).
+
+## See also {#see-also}
+
+- [Directus connector](/plugins/directus/)
+- [Nuxt + Directus](/plugins/nuxt-directus)

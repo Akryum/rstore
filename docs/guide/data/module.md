@@ -2,7 +2,7 @@
 
 In most applications, there are cases where specific logic or shared state is needed. For example, you may want to handle the current user with a dedicated key and provide special mutations for login/logout.
 
-For this, you can create an rstore module, which is a shared composable that calls `defineModule` with a module name and a setup function.
+For this, you can create an rstore module, which is a shared composable that calls `defineModule` with a module name and a setup function. The module is created once per store and cached by its setup function. Call it inside a component setup, or pass a store explicitly (`useAuth(store)`) outside one.
 
 ```ts
 // src/composables/auth.ts
@@ -51,7 +51,7 @@ With the `@rstore/nuxt` module, you can directly use the auto-imported `defineRs
 - **Private state**: rstore modules allow you to define private state that is not exposed outside the module, while still retaining compatibility with SSR.
 - **Hybrid promise**: rstore modules can be awaited for async initialization, but can also be used directly without awaiting, while Pinia stores are synchronous.
 
-## State
+## State {#state}
 
 Define the state of the module using the `defineState` function from the module setup function. The state is reactive and stored in the rstore cache (which also means it is transferred to the client in SSR).
 
@@ -64,6 +64,8 @@ export const useAuth = defineModule('auth', ({
   })
 })
 ```
+
+State is keyed by call order. Pass a stable key as the second argument (`defineState({ ... }, 'session')`) to make sure it hydrates correctly from SSR when calls can be conditional.
 
 ::: tip
 You don't have to expose the state if you want to keep it private to the module. It will be still hydrated in SSR and shared across all components using the module.
@@ -227,11 +229,9 @@ export const useAuth = defineModule('auth', ({
 })
 ```
 
-Mutation comes with automatic loading and error states, that you can access using the `$loading` and `$error` properties:
+Module mutations expose reactive `$loading`, `$error` and `$time` (duration of the last call in milliseconds) properties. Read them on the mutation itself, not from a destructured copy, which would lose reactivity:
 
-::: code-group
-
-```vue{8,11-14} [simple]
+```vue{8,11-14}
 <script setup lang="ts">
 const auth = useAuth()
 const email = ref('')
@@ -250,27 +250,9 @@ const password = ref('')
 </template>
 ```
 
-```vue{3,10,13-16} [destructured]
-<script setup lang="ts">
-const auth = useAuth()
-const { call: login, $loading: loginLoading, $error: loadingError } = auth.login
+Each call is also recorded in the [mutation history](./mutation.md#mutation-history) as a `module-mutation` operation, and the mutations are tracked in the rstore devtools with their loading and error states, and the duration of the last call.
 
-const email = ref('')
-const password = ref('')
-</script>
+## See also
 
-<template>
-  <UForm @submit="login(null, email, password)">
-    <UInput v-model="email" label="Email" />
-    <UInput v-model="password" label="Password" type="password" />
-    <UButton :loading="loginLoading">Login</UButton>
-    <UAlert v-if="loadingError" color="error">
-      {{ loadingError.message }}
-    </UAlert>
-  </UForm>
-</template>
-```
-
-:::
-
-The mutations are also tracked in the rstore devtools with their loading and error states, and the duration of the last call.
+- [Cache](./cache.md): module state lives in the store cache.
+- [Devtools](../devtools.md): inspect modules and their mutations.

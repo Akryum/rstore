@@ -73,3 +73,8 @@ defineCollection({ name: 'auditLogs', scopeId: 'analytics-api' })
 definePlugin({ name: 'main-api-plugin', scopeId: 'main-api' })
 definePlugin({ name: 'analytics-plugin', scopeId: 'analytics-api' })
 ```
+
+## See also
+
+- [Collection](./collection.md#scope-id) for `scopeId`.
+- [Plugin setup](../plugin/setup.md) for plugin `scopeId`.

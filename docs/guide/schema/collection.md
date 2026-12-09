@@ -314,6 +314,22 @@ const todoCollection = defineCollection({
 })
 ```
 
+## Garbage collection {#garbage-collection}
+
+`garbageCollection` bounds how many unused cached rows of this collection are kept, and for how long:
+
+```ts
+const messages = defineCollection({
+  name: 'messages',
+  garbageCollection: { maxSize: 250, ttlMs: 60_000 },
+})
+```
+
+- `maxSize`: keep at most this many unused rows, dropping the least recently used first. Must be an integer `>= 0`; `0` keeps none.
+- `ttlMs`: drop a row once it was last used this many milliseconds ago. Must be `> 0`. Falls back to the store-level `garbageCollection.ttlMs` when omitted.
+
+Both are unbounded (`Infinity`) by default. Invalid values throw a `TypeError` when the collection is resolved. The store-level option, the size cap shared across collections, and when collection runs are described in [Cache](../data/cache.md#limit-unused-cached-rows).
+
 ## Field configuration
 
 Each field can be configured with some processing functions, with the `fields` property which is a map of field names to field configurations.

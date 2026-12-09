@@ -8,7 +8,7 @@ Set them on the `collectionDefaults` option of `createStore`.
 
 You can define the following properties in the `collectionDefaults` option:
 
-- `getKey`: a function that takes the collection name and the item and returns the key for the item. This is useful for setting up default keys for all collections.
+- `getKey`: a function that takes the item and returns its key (`string | number`, or nothing when it has none). This is useful for setting up default keys for all collections.
 
 - `isInstanceOf`: a function that takes the collection and returns a new function taking the item as parameter and returning a boolean indicating if the item is an instance of the collection.
 
@@ -18,7 +18,7 @@ You can define the following properties in the `collectionDefaults` option:
 
 - `meta`: an object that contains metadata for all collections. This is useful for setting up default metadata for all collections. Each collection can override the default metadata by defining its own `meta` properties with the same name.
 
-## Plugin API
+## Plugin API {#plugin-api}
 
 Plugins can also define default options for all collections - using the `addCollectionDefaults` method:
 
@@ -29,7 +29,7 @@ export default definePlugin({
   name: 'my-rstore-plugin',
   setup({ addCollectionDefaults, hook }) {
     addCollectionDefaults({
-      getKey: (collectionName, item) => item.customId,
+      getKey: item => item.customId,
       // ...
     })
   }
@@ -38,14 +38,14 @@ export default definePlugin({
 
 ## Recipes
 
-### Default key
+### Default key {#default-key}
 
 ```ts
-const store = createStore({
+const store = await createStore({
   schema,
   plugins,
   collectionDefaults: {
-    getKey: (collectionName, item) => item.customId,
+    getKey: item => item.customId,
   },
 })
 ```
@@ -53,7 +53,7 @@ const store = createStore({
 ### Instance checking using `__typename`
 
 ```ts
-const store = createStore({
+const store = await createStore({
   schema,
   plugins,
   collectionDefaults: {
@@ -71,7 +71,7 @@ function parseDate(value: any): Date {
   return typeof value === 'string' ? new Date(value) : value
 }
 
-const store = createStore({
+const store = await createStore({
   schema,
   plugins,
   collectionDefaults: {
@@ -85,3 +85,9 @@ const store = createStore({
     },
   },
 })
+```
+
+## See also
+
+- [Collection](./collection.md) for per-collection `getKey`, `fields`, `computed` and `meta`.
+- [Plugin setup](../plugin/setup.md#adding-collection-defaults) for `addCollectionDefaults`.

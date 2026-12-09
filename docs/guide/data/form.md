@@ -25,6 +25,10 @@ It has several special properties:
 - `$schema` the validation schema for the form object (see [schema validation](#schema-validation)).
 - `$onSuccess(cb)`: a method that registers a callback to be called when the form is saved.
 
+- `$valid`: whether the form data passes the schema validation.
+- `$onError(cb)`: a method that registers a callback to be called when saving fails.
+- `$onChange(cb)`: a method that registers a callback to be called when the form data changes.
+
 Each `$submit()` captures its data and operations before asynchronous validation. Later edits remain local. If submissions overlap, `$loading` stays true until all finish; the most recently started submit controls `$error` and automatic reset. Each call still settles its own promise and emits its success or error callback.
 
 Example:
@@ -56,7 +60,20 @@ createTodo.$onSuccess(() => {
 </template>
 ```
 
-## Update Form
+### Options {#create-options}
+
+`createForm(options?)` accepts:
+
+| Option | Default | Description |
+| ------ | ------- | ----------- |
+| `defaultValues` | none | Function returning the initial values. |
+| `schema` | collection `formSchema.create` | [Standard Schema](https://standardschema.dev/) used for validation. |
+| `optimistic` | as `create` | Same as the `optimistic` option of `create`. |
+| `resetOnSuccess` | `true` | Reset the form to its defaults after a successful submit. |
+| `validateOnSubmit` | `true` | Validate with the schema when `$submit()` is called. |
+| `transformData` | none | Transform the form data before it is sent. |
+
+## Update Form {#update-form}
 
 You can also create a form object to update an existing item with the `updateForm` method.
 
@@ -97,7 +114,11 @@ The update for object has the following special properties:
 
   `{ [propertyName]: [newValue, oldValue] }`
 
+- `$valid`, `$onError(cb)` and `$onChange(cb)`: same as for create forms.
+
 - `$onSuccess(cb)`: a method that registers a callback to be called when the form is saved.
+
+`updateForm(options, formOptions?)` accepts the same form options as `createForm`, plus `pickOnlyChanged` (default `true`): only changed fields (`$changedProps`) are sent on submit. Set it to `false` to send every field. `schema` defaults to the collection `formSchema.update` and `optimistic` is the one of `update`.
 
 Example:
 
@@ -250,40 +271,45 @@ console.log(form.$getRawData({ clone: true })) // cloned public form data
 
 ### Handling relation operations on submit
 
-Relation operations are recorded as `connect`, `disconnect`, and `set` entries in the operation log. When the form is submitted, the optimized operations are passed to the `submit` callback (or to plugin hooks) via `formOperations`, so your backend logic can handle the relational edits:
+Relation operations are recorded as `connect`, `disconnect`, and `set` entries in the operation log. When the form is submitted, the optimized operations are passed as `formOperations` to the `createItem` / `updateItem` hooks of plugins and collections (and to batch operations, see [batching](./batching.md)), so your backend logic can handle the relational edits:
 
 ```ts
-const form = store.User.createForm({
-  submit: async (data, { formOperations }) => {
-    // Create the user first
-    const user = await $fetch('/api/users', {
-      method: 'POST',
-      body: data,
-    })
+import { defineCollection } from '@rstore/vue'
 
-    // Then process relational edits
-    for (const op of formOperations) {
-      if (op.type === 'connect') {
-        await $fetch(`/api/users/${user.id}/relations/${String(op.field)}`, {
-          method: 'POST',
-          body: op.newValue,
-        })
-      }
-      else if (op.type === 'disconnect') {
-        await $fetch(`/api/users/${user.id}/relations/${String(op.field)}`, {
-          method: 'DELETE',
-          body: op.oldValue,
-        })
-      }
-    }
+const userCollection = defineCollection({
+  name: 'User',
+  hooks: {
+    async createItem({ item, formOperations, setResult }) {
+      // Create the user first
+      const user = await $fetch('/api/users', {
+        method: 'POST',
+        body: item,
+      })
 
-    return user
+      // Then process relational edits
+      for (const op of formOperations ?? []) {
+        if (op.type === 'connect') {
+          await $fetch(`/api/users/${user.id}/relations/${String(op.field)}`, {
+            method: 'POST',
+            body: op.newValue,
+          })
+        }
+        else if (op.type === 'disconnect') {
+          await $fetch(`/api/users/${user.id}/relations/${String(op.field)}`, {
+            method: 'DELETE',
+            body: op.oldValue,
+          })
+        }
+      }
+
+      setResult(user)
+    },
   },
 })
 ```
 
 ::: tip
-The `formOperations` array is automatically [optimized](#optimized-operations) before being passed to the callback — redundant connect/disconnect pairs are cancelled out and only the last `set` per field is kept.
+The `formOperations` array is automatically [optimized](#optimized-operations) before being passed to the hooks — redundant connect/disconnect pairs are cancelled out and only the last `set` per field is kept.
 :::
 
 ### Full example
@@ -475,15 +501,17 @@ You can also retrieve the optimized log manually:
 const optimized = form.$opLog.getOptimized()
 ```
 
-The optimized operations are available in the `submit` callback via the `context` parameter:
+The optimized operations are available as `formOperations` in the mutation hooks:
 
 ```ts
-const form = store.todos.createForm({
-  submit: async (data, { formOperations }) => {
-    // formOperations contains the optimized op log
-    console.log(formOperations)
+const collectionOptions = {
+  hooks: {
+    createItem({ formOperations }) {
+      // formOperations contains the optimized op log
+      console.log(formOperations)
+    },
   },
-})
+}
 ```
 
 You can also optimize operation lists directly with the utility exported by `@rstore/vue`:
@@ -578,7 +606,7 @@ The log is also automatically cleared when:
 | `canRedo` | `true` if there are operations that can be redone. |
 | `stateAt(index)` | Returns the projected state after `index` operations. |
 
-## Rebasing and conflicts for collaboration
+## Rebasing and conflicts for collaboration {#rebasing-and-conflicts-for-collaboration}
 
 When remote updates arrive while the user is editing, use `$rebase()` to apply the new base data without losing local edits.
 
@@ -621,3 +649,10 @@ for (const conflict of form.$conflicts) {
 - `form.$conflicts` is the current list of unresolved field conflicts.
 - `form.$resolveConflict(field, 'local')` keeps local edits.
 - `form.$resolveConflict(field, 'remote')` drops local operations for that field and accepts the rebased value.
+
+## See also
+
+- [Mutations](./mutation.md) for direct `create` and `update`.
+- [Relations](../schema/relations.md) for relation definitions used by relational editing.
+- [Collection](../schema/collection.md#schema-validation) for `formSchema`.
+- [Plugin hooks](../plugin/hooks.md) for `formOperations` in mutation hooks.

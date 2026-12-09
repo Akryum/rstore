@@ -41,7 +41,7 @@ With rstore, you can build applications that work offline by prioritizing local 
 
 ### Realtime and collaboration
 
-rstore design makes it easy to add support for realtime updates and collaboration to your app, making it ideal for applications that require live data synchronization. The reactive cache ensures that any changes to the data are immediately reflected in the UI, and the mutation history allows replaying mutations in sync engines. Examples of realtime applications include chat apps, collaborative document editors, and other realtime interactive tools.
+rstore design makes it easy to add support for realtime updates and collaboration to your app, making it ideal for applications that require live data synchronization. The reactive cache ensures that any changes to the data are immediately reflected in the UI, and the mutation history allows replaying mutations in sync engines (see [Live data](./data/live.md) and [Offline](./data/offline.md)). Examples of realtime applications include chat apps, collaborative document editors, and other realtime interactive tools.
 
 ## Cache
 
@@ -54,6 +54,8 @@ The reactive normalized cache in rstore offers several benefits.
 - Reactivity is another advantage, as the cache automatically updates any part of your application that depends on the data whenever changes occur, keeping your UI in sync with the latest state.
 - Efficiency is achieved through the structured format of normalized data, allowing for quicker and less overhead-intensive queries and updates.
 - Co-locating the data requirements with the components that use them is a powerful pattern. By using the `query` composable, you can easily fetch and display data in your components without worrying about deduplicating or synchronizing with other components.
+
+See the [cache guide](./data/cache.md) for the API.
 
 ![schema of rstore cache](./img/rstore-cache-dark.svg){.dark-only}{.small}
 ![schema of rstore cache](./img/rstore-cache.svg){.light-only}{.small}
@@ -93,68 +95,16 @@ In practice this means that all data reads in components are computed client-sid
 ![schema of rstore local-first](./img/rstore-local-first-dark.svg){.dark-only}
 ![schema of rstore local-first](./img/rstore-local-first.svg){.light-only}
 
-## Plugins
+## Plugins and connectors
 
 rstore's plugin system is designed to be highly adaptable, allowing you to fetch data from any source without making any assumptions about how the data should be retrieved. This flexibility ensures that rstore can be integrated seamlessly into any existing architecture or workflow.
 
 Multiple plugins can be added to a store, allowing an architecture that primarily reads from a local data source (such as local storage or IndexedDB) and then falls back to a remote API. Data can also be synchronized upfront so all reads happen on a local data source.
 
-::: info
-In the future rstore will provide some builtin plugins for GraphQL, OpenAPI and other popular standards. Feel free to also share your own plugins with the community! 😸
-:::
-
 ![schema of rstore plugin](./img/rstore-plugin-dark.svg){.dark-only}
 ![schema of rstore plugin](./img/rstore-plugin.svg){.light-only}
 
-::: details
-
-The flexibility of the plugin system allows you to fetch data from various sources such as REST APIs, GraphQL endpoints, WebSockets, or even local storage. This means you are not locked into a specific data-fetching strategy and can choose the best tool for your needs.
-
-Here is an example of how you might configure a plugin to fetch data from a REST API in Nuxt:
-
-```js
-export default definePlugin({
-  name: 'my-rstore-plugin',
-
-  setup({ hook }) {
-    hook('fetchFirst', async (payload) => {
-      if (payload.key) {
-        const result = await $fetch(`/api/${payload.collection.name}/${payload.key}`)
-        payload.setResult(result)
-      }
-    })
-
-    hook('fetchMany', async (payload) => {
-      const result = await $fetch(`/api/${payload.collection.name}`)
-      payload.setResult(result)
-    })
-
-    hook('createItem', async (payload) => {
-      const result = await $fetch(`/api/${payload.collection.name}`, {
-        method: 'POST',
-        body: payload.item,
-      })
-      payload.setResult(result)
-    })
-
-    hook('updateItem', async (payload) => {
-      const result = await $fetch(`/api/${payload.collection.name}/${payload.key}`, {
-        method: 'PATCH',
-        body: payload.item,
-      })
-      payload.setResult(result)
-    })
-
-    hook('deleteItem', async (payload) => {
-      await $fetch(`/api/${payload.collection.name}/${payload.key}`, {
-        method: 'DELETE',
-      })
-    })
-  },
-})
-```
-
-:::
+Write your own with the [plugin guide](./plugin/setup.md) and its [hooks reference](./plugin/hooks.md), or use a ready-made [connector](/plugins/nuxt-drizzle): Drizzle, Directus, Monospace.
 
 ## Comparisons
 

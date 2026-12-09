@@ -18,9 +18,9 @@ pnpm add @rstore/devtools
 
 :::
 
-Upgrading existing integration? Follow [Devtools migration](./devtools-migration.md).
+Upgrading existing integration? Follow [Devtools migration](./migration/devtools.md).
 
-## Vue and Vite
+## Vue and Vite {#vue-and-vite}
 
 ### Host inspector and relay
 
@@ -122,7 +122,7 @@ export default defineConfig({
 
 Inspector is `/app/internal/inspector/`; browser bootstrap is `/app/internal/inspector/bootstrap.json`. Replace `__rstore/` in bootstrap and panel snippets with `internal/inspector/`.
 
-## Browser-only inspection
+## Browser-only inspection {#browser-only-inspection}
 
 Replace browser bootstrap in Vue example with following development factory. Store registration, panel rendering, and HMR cleanup stay same:
 
@@ -143,7 +143,7 @@ Serve packaged inspector assets with development Vite plugin or development asse
 
 Browser-only runtime does not publish session to standalone tabs or MCP relay. Embedded channel still supports shared read and action contracts.
 
-## Core runtime
+## Core runtime {#core-runtime}
 
 Root entry imports neither Vue nor host code. `createStoreCore` requires application-provided `Cache`; devtools does not provide or replace cache engine. Custom cache must implement public `inspect()` for Cache view. Other supported views remain available without cache inspection.
 
@@ -221,7 +221,7 @@ finally {
 }
 ```
 
-## Nuxt
+## Nuxt {#nuxt}
 
 `@rstore/nuxt` automatically registers browser store and captures SSR requests during development. It hosts inspector/relay and adds rstore tab to Nuxt DevTools. No extra store plugin, Vite plugin, or inspector process is needed.
 
@@ -264,7 +264,7 @@ Change `__rstore/` to match custom `rstore.devtools.base`. Automatic store alrea
 
 Nuxt without `@rstore/nuxt` can use Vite host and explicit browser registration from Vue example. Keep store creation in client bootstrap and derive mount from Nuxt application base. That setup does not automatically capture SSR requests.
 
-### SSR inspection
+### SSR inspection {#ssr-inspection}
 
 Each admitted development request receives separate session and read-only store registration. Active sessions stay read-only; finished sessions become immutable detached records with `completed`, `error`, or `aborted` status.
 
@@ -276,7 +276,7 @@ Defaults retain latest 50 completed requests for five minutes, bounded to 512 Ki
 
 SSR producer credential lives only in private Nitro runtime configuration. Browser bootstrap receives separate browser credential. Neither browser payload nor public runtime config receives SSR token. HTTP MCP bearer cannot register private SSR producer.
 
-## Standalone and Node producers
+## Standalone and Node producers {#standalone-and-node-producers}
 
 CLI starts inspector and relay on loopback port 9999. It receives explicitly connected producers; it never imports application store factory. Generate credentials once per development session and pass them to corresponding processes.
 
@@ -337,9 +337,9 @@ Embedded panel first uses ancestor's in-page channel. Hosted inspector in anothe
 
 External-origin viewers use Devframe viewer-origin registration and interactive trust. Vite `allowedOrigins` accepts explicit origins for known viewer hosts; it does not grant producer authority. Separate `viewer`, `browser`, `node`, and `ssr` role tokens, and HTTP MCP bearer, must be distinct. Token reuse is rejected.
 
-## MCP
+## MCP {#mcp}
 
-### HTTP
+### HTTP {#mcp-http}
 
 Set separate `DEVFRAME_MCP_AUTH_TOKEN` in host process to enable HTTP MCP. Without token, HTTP MCP stays disabled. Vite/Nuxt host prints one setup hint; CLI prints inspector and MCP URLs to stderr.
 
@@ -385,7 +385,7 @@ MCP exposes public reads and explicit actions; producer registration and arbitra
 
 Discover session/store summaries first. Actions use complete returned `{ sessionId, storeId, generation }`; no default writable target exists.
 
-### Stdio bridge
+### Stdio bridge {#mcp-stdio}
 
 Stdio forwards to existing relay. Configure distinct viewer token in relay host process:
 
@@ -412,7 +412,7 @@ Pass same viewer token to MCP client's child process. Configuration below assume
 
 No HTTP MCP token is required for stdio. `mcp` requires explicit `--connect` and viewer token; it does not create empty local registry. Stdout carries protocol only, diagnostics use stderr, and shutdown closes owned relay connection.
 
-## Actions and bounded data
+## Actions and bounded data {#actions-and-bounded-data}
 
 Cache write/delete/clear affects local cache through public APIs. Collections create/update/delete calls normal Core connector hooks, including validation, optimistic layers, errors, and offline queueing. Neither path resumes application-owned paused cache.
 
@@ -430,3 +430,10 @@ Read-only, stale, missing, and unsupported targets fail at runtime boundary even
 - Action envelope is bounded to 32 KiB, depth 10, and 1,000 entries.
 
 Static reports, production capture, arbitrary module calls, executable inspection filters, and browser extension remain outside scope.
+
+## See also
+
+- [Devtools migration](./migration/devtools.md) for upgrading an existing integration.
+- [Modules](./data/module.md): the Modules view inspects them.
+- [Live data](./data/live.md): the Subscriptions view lists active subscriptions.
+- [Offline](./data/offline.md): devtools collection mutations are queued like application mutations.

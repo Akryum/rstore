@@ -72,7 +72,7 @@ store.$cache.writeItems({
 })
 ```
 
-## Limit unused cached rows
+## Limit unused cached rows {#limit-unused-cached-rows}
 
 Set `garbageCollection` on the store, an individual collection, or both:
 
@@ -94,7 +94,7 @@ The store caps unused rows across all collections. Each collection can also cap 
 
 GC removes expired rows first, then the least recently used rows beyond each size limit. Writes, cache lookups, and release by the last query or optimistic layer restart idle time. Rows held by a mounted query or an active optimistic layer are protected and excluded from the count. Omitted bounds are unlimited, apart from an inherited TTL. Use `Infinity` to disable a bound or `maxSize: 0` to keep zero unused rows after GC.
 
-Limits apply when `store.$cache.garbageCollect()` runs or a query triggers GC on release through `experimentalGarbageCollection`. Rows can exceed either limit between GC calls. Collections without a policy still collect unused rows immediately when their GC runs. [Saved query results](./query.md#saved-results) have their own retention settings.
+Limits apply when `store.$cache.garbageCollect()` runs or a query triggers GC on release through `experimentalGarbageCollection`. Rows can exceed either limit between GC calls. Collections without a policy still collect unused rows immediately when their GC runs. [Saved query results](./exact-cache.md#exact-results-and-retention) have their own retention settings.
 
 ## Delete items
 
@@ -115,7 +115,7 @@ You can also use the `store.<collectionName>.clearItem` method:
 store.User.clearItem('abc')
 ```
 
-## Apply mutations <Badge text="New in v0.9" />
+## Apply mutations <Badge text="New in v0.9" /> {#apply-mutations}
 
 Use `store.$cache.applyMutation` when an external source gives you an authoritative cache update and you do not want to run the mutation lifecycle. This is useful for realtime subscriptions, sync engines, or replication messages, such as upload events from another client.
 
@@ -171,7 +171,7 @@ console.log(result.written, result.deleted, result.skipped)
 `applyMutation` only updates the cache. It does not call `beforeMutation`, `afterMutation`, `beforeManyMutation`, or `afterManyMutation`, and it does not record mutation history. Use [`mutate`](./mutation.md#custom-mutations) for custom remote work that should behave like a rstore mutation.
 :::
 
-## Layers <Badge text="New in v0.7" />
+## Layers <Badge text="New in v0.7" /> {#layers}
 
 A cache layer is a way to create a temporary state modification that can be easily reverted. This is how [optimistic updates](./mutation.md#optimistic-updates) are implemented.
 
@@ -232,7 +232,7 @@ store.$cache.removeLayer('some-layer-id')
 
 It will effectively rollback all the changes applied by the layer.
 
-## Pause & Resume
+## Pause & Resume {#pause-and-resume}
 
 When your application receives multiple cache updates in quick succession (for example, from a WebSocket connection), this can cause UI flickering as Vue re-renders for each individual update. To prevent this, you can pause cache updates and resume them later:
 
@@ -258,10 +258,12 @@ When `resume()` is called:
 - All queued operations are applied in the order they were received
 - Vue will only re-render once after all updates are applied
 
-### Exact results and retention
+## Exact results and retention {#exact-results-and-retention}
 
-`queryStateRetention` bounds unused query state separately from the row cache. It defaults to 500 query identities, 1,000 pages, 50,000 saved row keys, and a 30 minute TTL. Set `maxSize`, `maxPages`, `maxKeys`, or `ttlMs` to override those limits. Use `false` to disable query-state retention. Fetch markers also expire with their query state.
+Saved query results and exact pages have their own retention, configured with `queryStateRetention` (`false` keeps them forever). See [Exact cache](./exact-cache.md#exact-results-and-retention).
 
-Mounted results, optimistic layers, pending durable list inserts, and rows written with `retain: true` are protected from row GC. Inactive exact pages are reclaimable. GC prefers reclaiming rows with no exact page references. If a required row is evicted, the next exact read treats the page as a cache miss.
+## See also
 
-Explicit retention lasts until the row is deleted or the cache is reset. It can keep more rows in memory than the configured unused-row limit. An application that needs a bounded offline working set should be able to rehydrate its durable rows before using them.
+- [Exact cache](./exact-cache.md)
+- [Query](./query.md) and [Mutation](./mutation.md)
+- [Batching](./batching.md)

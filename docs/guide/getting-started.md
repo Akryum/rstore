@@ -8,9 +8,13 @@ rstore is a local-first data store for Vue and Nuxt applications. The core workf
 
 ## Choose your setup
 
-- Use [`@rstore/vue`](#vue) for a standard Vue app where you create the store yourself.
-- Use [`@rstore/nuxt`](#nuxt) for Nuxt auto-registration, typed `useStore()`, SSR integration, and DevTools support.
-- Use [`@rstore/nuxt-drizzle`](#nuxt-drizzle) if you already have a Drizzle schema and want rstore generated from it.
+Pick the track that matches your app:
+
+- **Vue app, you own the store**: [`@rstore/vue`](#vue). Explicit store creation and plugin registration.
+- **Nuxt app**: [`@rstore/nuxt`](#nuxt). Auto-registration, typed `useStore()`, SSR integration and Devtools.
+- **Nuxt app with a Drizzle schema**: [`@rstore/nuxt-drizzle`](#nuxt-drizzle). Collections and API generated from your schema.
+
+Using Directus or Monospace instead? See the [connectors](/plugins/nuxt-directus): [Nuxt + Directus](/plugins/nuxt-directus), [Vite + Directus](/plugins/vite-directus), [Nuxt + Monospace](/plugins/nuxt-monospace), [Vite + Monospace](/plugins/vite-monospace).
 
 ## Vue
 
@@ -150,7 +154,7 @@ Successful mutations update the normalized cache, so all reactive readers stay i
 ### 5. Next steps
 
 - Learn the collection model in [Schema > Collection](./schema/collection.md)
-- Move repeated backend logic into [Plugins](./plugin/setup.md)
+- Move repeated backend logic into a [plugin](./plugin/setup.md)
 - Use [Queries](./data/query.md), [Mutations](./data/mutation.md), and [Forms](./data/form.md)
 
 ## Nuxt
@@ -259,8 +263,8 @@ Open Nuxt DevTools and inspect the `rstore` tab to see collections, cache state,
 ### 4. Next steps
 
 - Embed the Devtools UI in your app with [Devtools](./devtools.md)
-- Learn Nuxt-specific helpers in [Plugins](./plugin/setup.md)
-- Explore [live subscriptions](./data/live.md) and [offline support](./data/offline.md)
+- Move repeated backend logic into a [plugin](./plugin/setup.md)
+- Explore [live data](./data/live.md) and [offline support](./data/offline.md)
 - Read about [federation](./schema/federation.md) if you have multiple data sources
 
 ## Nuxt + Drizzle
@@ -327,4 +331,9 @@ The module automatically wires:
 - a client plugin for queries and mutations
 - type generation for store usage
 
-[Read the full Nuxt + Drizzle guide](../plugins/nuxt-drizzle.md)
+### 4. Next steps
+
+- [Nuxt + Drizzle guide](/plugins/nuxt-drizzle) for the full feature tour
+- [Configuration reference](/plugins/nuxt-drizzle/configuration)
+- [Realtime](/plugins/nuxt-drizzle/realtime) and [offline](./data/offline.md) support
+- [Queries](./data/query.md), [Mutations](./data/mutation.md) and [Forms](./data/form.md)

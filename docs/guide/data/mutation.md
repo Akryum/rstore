@@ -26,7 +26,7 @@ const newTodos = await store.todos.createMany([
 ])
 ```
 
-It can be useful to batch the create operations into a single fetch request to your backend. See `createMany` in the [plugin hooks](../plugin/hooks.md#createmany).
+It can be useful to batch the create operations into a single fetch request to your backend. See `createMany` in the [plugin hooks](../plugin/hooks/mutation.md#createmany).
 
 ## Update
 
@@ -90,7 +90,7 @@ const updatedTodos = await store.todos.updateMany([
 ])
 ```
 
-It can be useful to batch the update operations into a single fetch request to your backend. See `updateMany` in the [plugin hooks](../plugin/hooks.md#updatemany).
+It can be useful to batch the update operations into a single fetch request to your backend. See `updateMany` in the [plugin hooks](../plugin/hooks/mutation.md#updatemany).
 
 ## Delete
 
@@ -136,7 +136,7 @@ You can delete many items at once by using the `deleteMany` method on the store.
 await store.todos.deleteMany(['id-1', 'id-2'])
 ```
 
-It can be useful to batch the delete operations into a single fetch request to your backend. See `deleteMany` in the [plugin hooks](../plugin/hooks.md#deletemany).
+It can be useful to batch the delete operations into a single fetch request to your backend. See `deleteMany` in the [plugin hooks](../plugin/hooks/mutation.md#deletemany).
 
 ## Custom Mutations <Badge text="New in v0.9" />
 
@@ -286,7 +286,7 @@ If the callback throws, rstore does not call after hooks, write to cache, or rec
 `mutate` does not use optimistic layers or batch scheduling. Use the normal `create`, `update`, and `delete` APIs when you want those features.
 :::
 
-## Batching <Badge text="New in v0.9" />
+## Batching <Badge text="New in v0.9" /> {#batching}
 
 Individual `create` / `update` / `delete` calls that happen in the same tick can also be combined into a single request by a batch-aware plugin, without switching to the `*Many` variants. See [Batching](./batching.md).
 
@@ -371,16 +371,13 @@ const store = await createStore({
 
 `store.$mutationHistoryRetention` holds the resolved bounds. Assigning it at runtime validates the value like the option (an invalid limit throws a `TypeError`, omitted limits use the defaults); the new bounds apply when the next mutation is recorded.
 
-### Insert a new row into an exact list
+## Insert into an exact list {#insert-into-exact-list}
 
-Computed queries already render matching local creates. Exact pages retain server membership and can display a local create through an explicit placement:
+A local create can be placed into an exact list page with the `insertInto` option. See [Insert a new row into an exact list](./exact-cache.md#insert-into-exact-list).
 
-```ts
-await store.todos.create({ id: crypto.randomUUID(), title: 'Draft' }, {
-  insertInto: [{ page: query.getPageTarget(0), position: 'start' }],
-})
-```
+## See also
 
-Capture an existing exact list page before navigation. The insertion appears with the optimistic row and rolls back if creation fails. After acknowledgement, the list refresh adopts server membership and order. `localMembership: 'auto'` lets a connector place new rows in the first page when it can prove membership and position. Explicit placement takes precedence for the same page.
-
-The offline plugin persists resolved placements with queued creates. Give offline creates stable client keys. On reload the pending rows reappear even when the server page is unavailable. The pending rows do not establish a complete page.
+- [Batching](./batching.md)
+- [Cache layers](./cache.md#layers) and [applying mutations](./cache.md#apply-mutations)
+- [Exact cache](./exact-cache.md)
+- [Plugin hooks](../plugin/hooks.md)

@@ -1,8 +1,8 @@
-# Subscriptions
+# Live data: subscriptions and live queries
 
-rstore provides a set of methods to help build realtime applications. Plugins can use [the relevant hooks](../plugin/hooks.md#subscriptions) to connect to WebSockets, Server-Sent Events, or any other realtime protocol.
+rstore provides a set of methods to help build realtime applications. Plugins can use [the relevant hooks](../plugin/hooks/realtime.md) to connect to WebSockets, Server-Sent Events, or any other realtime protocol.
 
-## Subscribe <Badge text="Changed in v0.7" type="warning" />
+## Subscribe <Badge text="Changed in v0.7" type="warning" /> {#subscribe}
 
 Subscriptions are a way to listen for data changes. You can subscribe to a specific collection and let plugins update the store in realtime. You can pass the same options you use in [queries](./query.md).
 
@@ -20,7 +20,7 @@ store.ChatMessage.subscribe(q => q({
 
 The subscription follows reactive options and compares the resolved server read after store defaults and `resolveFindOptions` hooks. Raw changes that resolve to the same read keep the subscription; metadata changes that resolve to a different read reopen it. Function-valued options, such as `filter`, and client controls (`fetchPolicy`, `dedupe`, `experimentalGarbageCollection`, `fetchOptions`) do not identify that read. `resultMode` still does. Equivalent resolved options keep the transport and its callbacks; live callbacks use current page options. Disabling still closes the subscription <Badge text="Changed in v0.9" type="warning" />.
 
-## Unsubscribe
+## Unsubscribe {#unsubscribe}
 
 The `subscribe` method returns `{ unsubscribe, meta, live }`; readonly `live.value` becomes true after registration completes. The unsubscribe hook receives the resolved options and key captured when the subscription opened. The subscription is also automatically removed when the current component is unmounted.
 
@@ -32,7 +32,7 @@ const { unsubscribe } = store.ChatMessage.subscribe()
 unsubscribe()
 ```
 
-## Metadata
+## Metadata {#metadata}
 
 Plugins can set metadata information on the `meta` ref returned by `subscribe`:
 
@@ -41,7 +41,7 @@ const { meta } = store.ChatMessage.subscribe()
 console.log(meta.value)
 ```
 
-## Live Query <Badge text="Changed in v0.7" type="warning" />
+## Live Query <Badge text="Changed in v0.7" type="warning" /> {#live-query}
 
 Use `liveQuery` to combine query + subscription in one call.
 
@@ -62,7 +62,7 @@ const { data: messages } = store.ChatMessage.liveQuery(q => q.many({
 }))
 ```
 
-### Follow selected pages
+### Follow selected pages {#follow-selected-pages}
 
 By default, only the main page is subscribed. Pass a second argument to follow every existing page or exactly the pages your view displays:
 
@@ -84,9 +84,9 @@ Switching the selected indexes closes removed subscriptions. Changed server-read
 
 Each offset page can be consistent on its own while inserts or deletes shift rows between pages, causing gaps or duplicates across them. Keeping several displayed pages consistent with each other, for example with pinned cursor windows, is not supported yet.
 
-### Connector callbacks <Badge text="New in v0.9" />
+### Connector callbacks <Badge text="New in v0.9" /> {#connector-callbacks}
 
-This section is for plugin authors. Plugins receive three callbacks in the [subscribe hook](../plugin/hooks.md#subscribe):
+This section is for plugin authors. Plugins receive three callbacks in the [subscribe hook](../plugin/hooks/realtime.md#subscribe):
 
 - `setResult(result, { meta, version, fieldTimestamps })` publishes a full server-computed result for the followed page without another request. Accepted rows are cloned, parsed and written, with query tracking and embedded relations; `no-cache` queries parse and wrap items with the usual item API, computed fields and relations, without cache writes. Use `resultMode: 'responseRefs'` when the server controls membership. Paginated `computed` pages remain cache slices. Cache writes that move root rows out of a filter or page slice retain pushed ownership just like fetched ownership; a replacement result or disposal releases their ownership.
 - `refresh(options?)` refetches only the followed page when a notification only invalidates its result.
@@ -102,7 +102,7 @@ An unversioned push supersedes any pending fetch for that page. An accepted push
 - `'stale'` when the page already holds or has accepted a newer `version`.
 - `'inactive'` when the subscription is disposed, disabled, deselected, replaced or server-ended. Nothing changes.
 
-#### Order server results
+#### Order server results {#order-server-results}
 
 Connectors can stamp fetched results with `meta.$resultVersion` and pushed results with `setResult(rows, { version })`. Versions use `FieldTimestampValue`: a finite number or serialized HLC string, compared with Core's `compareHLC`. `setResult` throws for any other format; a fetch with another format logs a warning and counts as unversioned. Each page rejects older versions; equal versions apply. A fetch started before a versioned push can still publish if its result is newer. Rejected fetches complete without replacing page metadata, and rejected pushes return `'stale'`. A versioned fetch reserves its snapshot once it starts processing rows, until page publication settles; an older push is rejected during that wait too.
 
@@ -110,7 +110,7 @@ Connectors can stamp fetched results with `meta.$resultVersion` and pushed resul
 
 Versions order page results, not individual item fields. Pass `fieldTimestamps` to `setResult` as one field timestamp map shared by every row, or an array of maps aligned with the result rows (entries may be `undefined`). The array is index-aligned with rows and must have exactly the same length; a mismatch logs a development warning. For `first`, use a single map. Accepted writes use normal LWW and tombstone checks; stale and inactive pushes neither parse nor write rows.
 
-### Server-ended subscriptions
+### Server-ended subscriptions {#server-ended-subscriptions}
 
 Report server termination through the original subscribe payload:
 
@@ -126,7 +126,7 @@ Changed server-read identity, page deselection, disabling, scope disposal or sto
 
 `query.live.value` is readonly. It is true when at least one page is selected and every selected existing page has completed its subscribe hooks. It is false during registration, backoff, permanent termination, disabling and disposal, and for ordinary or server queries. This reflects local subscription registration, not a transport health check or server acknowledgement unless your subscribe hook waits for one.
 
-## Reconnect Handling
+## Reconnect Handling {#reconnect-handling}
 
 `liveQuery` also refreshes when `realtimeReconnectEventHook` is triggered.
 
@@ -173,6 +173,12 @@ onScopeDispose(off)
 
 Avoid triggering it on the initial connect, otherwise `liveQuery` will perform an unnecessary extra refresh.
 
-## Confirmed results
+## Confirmed results {#confirmed-results}
 
 A published `setResult` push confirms its followed page without a fetch. Read `page.confirmed` or `query.confirmed.value` (every existing page) before showing empty states or counts. Cache guesses stay unconfirmed; option changes, cache resets and `$cache.clearCollection` clear confirmation. Local writes preserve it, including membership changes in computed pages. See [confirmed results](./query.md#confirmed-results) for fetch policies, remounts and SSR hydration.
+
+## See also
+
+- [Queries](./query.md) for query options and `fetchMore`.
+- [Plugin hooks](../plugin/hooks/realtime.md#subscribe) for the `subscribe` and `unsubscribe` hooks.
+- [Offline](./offline.md) for syncing after reconnecting.
