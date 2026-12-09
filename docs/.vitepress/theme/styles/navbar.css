@@ -41,38 +41,36 @@
   font-size: 1.625rem;
 }
 
-/* Pill search button */
+/* Compact search button: search icon and the keyboard shortcut */
 .VPNav .VPNavBarSearchButton {
   color: var(--rs-heading);
 }
 
 @media (min-width: 48rem) {
   .VPNav .VPNavBarSearchButton {
-    justify-content: space-between;
-    gap: 0.75rem;
-    min-width: 15rem;
+    gap: 0.625rem;
     height: 2.5rem;
-    padding: 0 0.5rem 0 1.125rem;
-    border: 2px solid var(--rs-stroke);
-    border-radius: 999px;
+    padding: 0 0.25rem;
+    border: none;
+    border-radius: 0;
     background-color: transparent;
-    color: var(--rs-muted);
-    transition: border-color 0.2s, color 0.2s;
+    color: var(--rs-heading);
+    transition: color 0.2s;
   }
 
   .VPNav .VPNavBarSearchButton:hover {
-    border-color: var(--rs-red);
-    color: var(--rs-heading);
+    color: var(--rs-red);
   }
 
   .VPNav .VPNavBarSearchButton .vpi-search {
-    display: none;
+    display: inline-block;
+    width: 1.125rem;
+    height: 1.125rem;
   }
 
+  /* Drop the "Search" label: icon + shortcut only */
   .VPNav .VPNavBarSearchButton .text {
-    flex-grow: 1;
-    text-align: left;
-    font-size: 0.9375rem;
+    display: none;
   }
 
   .VPNav .VPNavBarSearchButton .keys {
@@ -81,12 +79,6 @@
     font-family: var(--rs-font-mono);
     font-size: 0.75rem;
     color: var(--rs-muted);
-  }
-}
-
-@media (min-width: 60rem) {
-  .VPNav .VPNavBarSearchButton {
-    min-width: 20rem;
   }
 }
 
@@ -222,4 +214,46 @@
   letter-spacing: 2px;
   text-transform: uppercase;
   color: var(--rs-label);
+}
+
+/* Search sits right next to the nav links, separated from them by a thin rule */
+@media (min-width: 48rem) {
+  .VPNav .VPNavBar .content-body .VPNavBarSearch {
+    flex-grow: 0;
+    margin: 0 0 0 auto;
+    padding-left: 0;
+  }
+
+  .VPNav .VPNavBar .content-body .VPNavBarMenu {
+    flex-grow: 0;
+    margin-left: 0;
+  }
+
+  .VPNav .VPNavBar .content-body .VPNavBarSearch::after {
+    content: '';
+    display: inline-block;
+    align-self: center;
+    width: 1px;
+    height: 1.25rem;
+    margin: 0 0.375rem 0 0.375rem;
+    background-color: var(--rs-line);
+  }
+}
+
+/* Landing page: nav content on the same gutters and max width as the page sections (see `.home-container`) */
+.Layout:has(.rs-home) .VPNavBar .wrapper {
+  padding: 0;
+}
+
+.Layout:has(.rs-home) .VPNavBar .container {
+  box-sizing: border-box;
+  max-width: 1440px;
+  padding-inline: clamp(20px, 5.6vw, 80px);
+}
+
+/* Docs pages: the logo lines up with the sidebar link text (links have 14px of inner padding) */
+@media (min-width: 60rem) {
+  .VPNav .VPNavBar.has-sidebar .VPNavBarTitle .title {
+    padding-left: 0.875rem;
+  }
 }
