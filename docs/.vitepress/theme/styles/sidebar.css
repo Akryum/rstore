@@ -73,7 +73,12 @@
   background-color: var(--rs-red);
 }
 
-.Layout .VPSidebarItem.is-link.is-active > .item > .link > .text {
+.Layout .VPSidebarItem.is-link.is-active > .item > .link:hover {
+  background-color: color-mix(in srgb, var(--rs-red) 82%, var(--rs-ink));
+}
+
+.Layout .VPSidebarItem.is-link.is-active > .item > .link > .text,
+.Layout .VPSidebarItem.is-link.is-active > .item > .link:hover > .text {
   font-weight: 800;
   color: var(--rs-cream);
 }
