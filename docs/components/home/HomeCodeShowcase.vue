@@ -126,7 +126,7 @@ async function addTodo() {
   position: relative;
   z-index: 2;
   display: grid;
-  grid-template-columns: minmax(0, 560px) minmax(0, 660px);
+  grid-template-columns: minmax(0, 680px) minmax(0, 580px);
   justify-content: space-between;
   gap: 60px;
   padding-top: 150px;
@@ -138,13 +138,14 @@ async function addTodo() {
 }
 
 .showcase-title.home-display {
+  max-width: 7em;
   margin-top: 30px;
   color: var(--home-cream);
   font-size: clamp(2.75rem, 5.4vw, 4.875rem);
 }
 
 .showcase-lead {
-  max-width: 520px;
+  max-width: 640px;
   margin: 70px 0 0;
   color: #bcd6d6;
   font-size: clamp(1.125rem, 1.55vw, 1.375rem);
