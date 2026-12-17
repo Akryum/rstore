@@ -40,6 +40,7 @@ It gives you a normalized reactive cache, a structured query and mutation API, a
 - Vue quickstart: <https://rstore.akryum.dev/guide/getting-started#vue>
 - Nuxt quickstart: <https://rstore.akryum.dev/guide/getting-started#nuxt>
 - Nuxt + Drizzle: <https://rstore.akryum.dev/guide/getting-started#nuxt-drizzle>
+- Vite + Drizzle: <https://rstore.akryum.dev/plugins/drizzle>
 - Core concepts: <https://rstore.akryum.dev/guide/learn-more>
 
 ## Core workflow
