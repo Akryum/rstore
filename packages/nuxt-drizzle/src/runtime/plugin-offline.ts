@@ -1,52 +1,9 @@
-import type { VueStore } from '@rstore/vue'
 // @ts-expect-error virtual file
-import { scopeId as drizzleScopeId, syncSerializeDateValue } from '#build/$rstore-drizzle-config'
-import { definePlugin } from '@rstore/vue'
-import { gte } from './utils/where'
+import { scopeId, syncSerializeDateValue } from '#build/$rstore-drizzle-config'
+import { createDrizzleOfflinePlugin } from '@rstore/drizzle'
 
-export default definePlugin({
-  name: 'rstore-drizzle-offline',
-
-  category: 'local',
-
-  scopeId: drizzleScopeId,
-
-  setup({ hook }) {
-    if (import.meta.client) {
-      hook('syncCollection', async ({ store, collection, lastUpdatedAt, loadedItems, storeItems, deleteItems }) => {
-        const collectionApi = (store as VueStore).$collection(collection.name)
-        if (!collectionApi) {
-          throw new Error(`Collection ${collection.name} not found in store`)
-        }
-
-        let date: any = lastUpdatedAt ?? new Date(0)
-        if (syncSerializeDateValue) {
-          date = syncSerializeDateValue(date)
-        }
-
-        // Check for deleted items
-        const loadedKeys = loadedItems().map(item => collection.getKey(item)!)
-        const existingItems = await collectionApi.findMany({
-          params: {
-            keys: loadedKeys,
-            columns: (collection.meta?.primaryKeys ?? ['id']).reduce((acc, key) => {
-              acc[key] = true
-              return acc
-            }, {} as Record<string, true>),
-          },
-          fetchPolicy: 'no-cache',
-        })
-        const existingKeys = new Set(existingItems.map(item => collection.getKey(item)!))
-        const itemsToDeleteKeys = loadedKeys.filter(key => !existingKeys.has(key))
-        deleteItems(itemsToDeleteKeys)
-
-        const items = await collectionApi.findMany({
-          where: gte('updatedAt', date),
-          fetchPolicy: 'no-cache',
-        })
-
-        storeItems(items.map(item => item.$raw()))
-      })
-    }
-  },
+/** Nuxt flavor of the offline sync plugin: options come from the generated runtime config. */
+export default createDrizzleOfflinePlugin({
+  scopeId,
+  serializeDateValue: syncSerializeDateValue,
 })

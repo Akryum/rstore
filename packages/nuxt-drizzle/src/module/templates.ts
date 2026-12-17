@@ -1,8 +1,9 @@
 import type { Nuxt } from '@nuxt/schema'
+import type { DrizzleConfigLike } from '@rstore/drizzle/schema'
 import type { Collection, CustomCollectionMeta } from '@rstore/shared'
-import type { Config as DrizzleKitConfig } from 'drizzle-kit'
 import type { ModuleOptions } from './types'
 import { addServerTemplate, addTemplate, addTypeTemplate, updateTemplates } from '@nuxt/kit'
+import { createCollectionsTemplate, createCollectionsTypeTemplate } from '@rstore/drizzle/schema'
 
 /** Register templates generated from Drizzle collections. */
 export function registerDrizzleTemplates({
@@ -15,7 +16,7 @@ export function registerDrizzleTemplates({
 }: {
   nuxt: Nuxt
   drizzleSchemaPath: string
-  drizzleConfig: DrizzleKitConfig
+  drizzleConfig: DrizzleConfigLike
   drizzleImport: ModuleOptions['drizzleImport']
   queryLimits: ModuleOptions['queryLimits']
   getCollections: () => Promise<Collection[]>
@@ -68,7 +69,7 @@ function createServerUtilsTemplate({
   collections,
 }: {
   drizzleSchemaPath: string
-  drizzleConfig: DrizzleKitConfig
+  drizzleConfig: DrizzleConfigLike
   drizzleImport: ModuleOptions['drizzleImport']
   queryLimits: ModuleOptions['queryLimits']
   collections: Collection[]
@@ -91,36 +92,4 @@ export const queryLimits = ${JSON.stringify(queryLimits ?? {})}
 export const useDrizzles = {
   default: _drizzleDefault,
 }`
-}
-
-function createCollectionsTemplate(collections: Collection[]) {
-  return collections.map((collection, index) => {
-    let code = `export const collection${index} = {`
-    code += `name: '${collection.name}',`
-    code += `scopeId: '${collection.scopeId}',`
-    code += `meta: ${JSON.stringify(collection.meta)},`
-    if (collection.relations) {
-      code += `relations: ${JSON.stringify(collection.relations)},`
-    }
-    code += `getKey: (item) => ${collection.meta?.primaryKeys?.length ? `(${collection.meta.primaryKeys.map(key => `item.${key}`).join(` + '::' + `)})` : 'item.id'},`
-    code += `}`
-    return code
-  }).join('\n')
-}
-
-function createCollectionsTypeTemplate(drizzleSchemaPath: string, collections: Collection[]) {
-  return `import { withItemType } from '@rstore/vue'
-import * as schema from '${drizzleSchemaPath}'
-
-${collections.map((collection, index) => {
-  let code = `export const collection${index} = withItemType<typeof schema.${collection.name}.$inferSelect>().defineCollection({`
-  code += `name: '${collection.name}',`
-  code += `meta: ${JSON.stringify(collection.meta)},`
-  if (collection.relations) {
-    code += `relations: ${JSON.stringify(collection.relations)},`
-  }
-  code += `})`
-  return code
-}).join('\n')}
-`
 }

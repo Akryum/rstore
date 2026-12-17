@@ -14,6 +14,10 @@ The module automatically:
 - generates the plugin that handles queries and mutations,
 - optionally adds [realtime updates](./nuxt-drizzle/realtime.md), [offline mode](#offline-mode) and [batching](#batching).
 
+::: info Not using Nuxt?
+The module is a thin layer over [`@rstore/drizzle`](./drizzle.md), which provides the same client plugin, server handlers and a Vite plugin for plain Vue apps.
+:::
+
 ::: info Prerequisites
 Before enabling this module, make sure your app already has:
 
@@ -285,6 +289,7 @@ All options live under `rstoreDrizzle` in `nuxt.config.ts`: `apiPath`, `drizzleC
 
 ## See also {#see-also}
 
+- [Vite + Drizzle](./drizzle.md) (`@rstore/drizzle`)
 - [Configuration reference](./nuxt-drizzle/configuration.md)
 - [Realtime](./nuxt-drizzle/realtime.md) and [realtime protocol](./nuxt-drizzle/realtime-protocol.md)
 - [Hooks and recipes](./nuxt-drizzle/hooks-recipes.md)

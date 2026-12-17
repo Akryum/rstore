@@ -1,4 +1,4 @@
-import type { Config as DrizzleKitConfig } from 'drizzle-kit'
+import type { DrizzleConfigLike } from '@rstore/drizzle/schema'
 import type { OfflineResolvedOptions } from './offline'
 import type { RealtimeResolvedOptions } from './types'
 import { addTemplate } from '@nuxt/kit'
@@ -16,7 +16,7 @@ export function registerRuntimeConfigTemplate({
   cacheScopeFields?: Record<string, string>
   realtime: RealtimeResolvedOptions
   scopeId: string
-  drizzleConfig: DrizzleKitConfig
+  drizzleConfig: DrizzleConfigLike
   offlineOptions: OfflineResolvedOptions
 }) {
   addTemplate({

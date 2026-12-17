@@ -38,23 +38,22 @@ export function setupRealtime({
 }
 
 function registerRealtimeServerImports(resolve: (path: string) => string) {
+  const from = resolve('./runtime/server/utils/drizzle')
   addServerImports({
     name: 'setPubSub',
-    from: resolve('./runtime/server/utils/pubsub'),
+    from,
     as: 'setRstoreDrizzlePubSub',
   })
   addServerImports({
     name: 'publishRstoreDrizzleRealtimeUpdate',
-    from: resolve('./runtime/server/utils/realtime'),
+    from,
   })
   // `type: true` — these are type-only exports; registering them as runtime
   // imports would inject imports of names that don't exist in the built JS.
   addServerImports([
     'RstoreDrizzlePubSubChannels',
     'RstoreDrizzlePubSub',
-  ].map(name => ({ from: resolve('./runtime/server/utils/pubsub'), name, type: true })))
-  addServerImports([
     'RstoreDrizzleRealtimeUpdateType',
     'PublishRstoreDrizzleRealtimeUpdateOptions',
-  ].map(name => ({ from: resolve('./runtime/server/utils/realtime'), name, type: true })))
+  ].map(name => ({ from, name, type: true })))
 }

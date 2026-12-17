@@ -1,4 +1,4 @@
-import { addImports, addImportsDir, addServerHandler, addServerImports } from '@nuxt/kit'
+import { addImports, addServerHandler, addServerImports } from '@nuxt/kit'
 
 /** Register generated REST API handlers. */
 export function registerApiRoutes(resolve: (path: string) => string, apiPath: string) {
@@ -23,15 +23,41 @@ export function registerApiRoutes(resolve: (path: string) => string, apiPath: st
   }
 }
 
+/** Names the app can use without importing: `where` builders and client helpers. */
+const CLIENT_IMPORTS = [
+  'and',
+  'arrayContained',
+  'arrayContains',
+  'arrayOverlaps',
+  'between',
+  'eq',
+  'filterWhere',
+  'getRstoreDrizzleClientId',
+  'gt',
+  'gte',
+  'ilike',
+  'inArray',
+  'isNotNull',
+  'isNull',
+  'like',
+  'lt',
+  'lte',
+  'ne',
+  'not',
+  'notBetween',
+  'notIlike',
+  'notInArray',
+  'notLike',
+  'or',
+  'RSTORE_DRIZZLE_CLIENT_ID_HEADER',
+]
+
 /** Register runtime imports used by the generated API handlers. */
 export function registerRuntimeImports(resolve: (path: string) => string) {
-  addImportsDir(resolve('./runtime/utils'))
-  addImports([
-    'filterWhere',
-  ].map(name => ({ name, from: resolve('./runtime/where') })))
+  addImports(CLIENT_IMPORTS.map(name => ({ name, from: resolve('./runtime/utils') })))
   addServerImports([
     'rstoreDrizzleHooks',
     'hooksForTable',
     'allowTables',
-  ].map(name => ({ from: resolve('./runtime/server/utils/hooks'), name })))
+  ].map(name => ({ from: resolve('./runtime/server/utils/drizzle'), name })))
 }

@@ -6,6 +6,7 @@ description: "Use when exposing Drizzle-backed data in Nuxt, OR before writing a
 # Rstore Nuxt Drizzle
 
 Generate rstore collections and API/runtime behavior from Drizzle schema metadata, then add realtime/offline and hook-based server controls as needed.
+This module is a thin Nuxt layer over `@rstore/drizzle` (see the `rstore-drizzle` skill for the shared client plugin, server handlers, hooks and realtime API).
 Use this skill with the `@rstore/nuxt` skill for Nuxt module/runtime behavior and with the `@rstore/vue` skill for underlying collection/query/form semantics.
 
 ## Documentation map

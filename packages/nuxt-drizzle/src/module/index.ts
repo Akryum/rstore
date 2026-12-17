@@ -1,7 +1,7 @@
-import type { Config as DrizzleKitConfig } from 'drizzle-kit'
 import type { ModuleOptions } from './types'
 import fs from 'node:fs'
 import { createResolver, defineNuxtModule, useLogger } from '@nuxt/kit'
+import { createCollectionsLoader, loadDrizzleProject } from '@rstore/drizzle/schema'
 import { createJiti } from 'jiti'
 import path from 'pathe'
 import { registerRuntimeConfigTemplate } from './config'
@@ -9,7 +9,6 @@ import { setupOffline } from './offline'
 import { setupRealtime } from './realtime'
 import { createRuntimeResolver } from './resolveRuntime'
 import { registerApiRoutes, registerRuntimeImports } from './routes'
-import { createCollectionsLoader } from './schema'
 import { registerDrizzleTemplates, registerRstoreNuxtImports } from './templates'
 
 export type * from '../runtime/types'
@@ -46,17 +45,14 @@ export default defineNuxtModule<ModuleOptions>({
     const jiti = createJiti(import.meta.url, {
       moduleCache: false,
     })
-    const drizzleConfig = (await jiti.import(drizzleConfigFullPath) as { default: DrizzleKitConfig }).default
-    if (!drizzleConfig) {
-      throw new Error('No drizzle config found')
-    }
-    if (typeof drizzleConfig.schema !== 'string') {
-      throw new TypeError('Drizzle schema must be a single file path')
-    }
+    const { drizzleConfig, drizzleSchemaPath } = await loadDrizzleProject({
+      rootDir: nuxt.options.rootDir,
+      drizzleConfigPath,
+      jiti,
+    })
 
     const apiPath = options.apiPath ?? '/api/rstore'
     const scopeId = options.scopeId ?? 'rstore-drizzle'
-    const drizzleSchemaPath = path.resolve(nuxt.options.rootDir, drizzleConfig.schema)
     const getCollections = createCollectionsLoader({
       jiti,
       drizzleSchemaPath,

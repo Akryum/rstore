@@ -1,9 +1,4 @@
 import type { CreateOfflinePluginOptions } from '@rstore/offline'
-import type { TableConfig } from 'drizzle-orm'
-import type { getTableConfig as mysqlGetTableConfig } from 'drizzle-orm/mysql-core'
-import type { getTableConfig as pgGetTableConfig } from 'drizzle-orm/pg-core'
-import type { getTableConfig as singleStoreGetTableConfig } from 'drizzle-orm/singlestore-core'
-import type { getTableConfig as sqliteGetTableConfig } from 'drizzle-orm/sqlite-core'
 
 export interface ModuleOptions {
   /** Path to the drizzle config file. */
@@ -66,15 +61,6 @@ export interface ModuleOptions {
     maxBatchSize?: number | false
   }
 }
-
-export type AllTableConfig = TableConfig & (
-  ReturnType<typeof pgGetTableConfig>
-  | ReturnType<typeof mysqlGetTableConfig>
-  | ReturnType<typeof sqliteGetTableConfig>
-  | ReturnType<typeof singleStoreGetTableConfig>
-)
-
-export type Column = AllTableConfig['columns'][number]
 
 export interface RealtimeResolvedOptions {
   /** Server route for the realtime WebSocket handler. */

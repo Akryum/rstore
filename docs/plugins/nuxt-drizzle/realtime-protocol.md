@@ -267,7 +267,7 @@ To be compatible with the built-in client, a custom realtime server must:
 
 ## Running outside Nuxt / Nitro {#running-outside-nuxt-nitro}
 
-Everything you need to build a standalone realtime server — the protocol types, the `where`-filter evaluator, and the Pub/Sub primitives — is exported from the `@rstore/nuxt-drizzle/realtime` subpath. This entry point pulls in **no Nuxt, Nitro, Vue, Drizzle, H3, or crossws runtime**, so it works in plain Node, Bun, Deno, Cloudflare Workers, etc.
+Everything you need to build a standalone realtime server — the protocol types, the `where`-filter evaluator, and the Pub/Sub primitives — is exported from the `@rstore/nuxt-drizzle/realtime` subpath (also available as `@rstore/drizzle/realtime` for apps that do not use Nuxt). This entry point pulls in **no Nuxt, Nitro, Vue, Drizzle, H3, or crossws runtime**, so it works in plain Node, Bun, Deno, Cloudflare Workers, etc.
 
 ```ts
 import type {
