@@ -85,10 +85,6 @@ function resolveLink(link: string): string {
           <p v-if="theme.footer.message" class="message" v-html="theme.footer.message" />
           <p v-if="theme.footer.copyright" class="copyright" v-html="theme.footer.copyright" />
         </div>
-
-        <a href="https://directus.io" target="_blank" class="directus" aria-label="Directus">
-          <img src="/directus.svg" alt="directus logo" class="size-8 object-contain">
-        </a>
       </div>
     </div>
   </footer>
@@ -207,8 +203,7 @@ function resolveLink(link: string): string {
   text-underline-offset: 2px;
 }
 
-.legal :deep(a:hover),
-.directus:hover {
+.legal :deep(a:hover) {
   opacity: 0.8;
 }
 </style>
