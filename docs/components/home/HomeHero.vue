@@ -14,6 +14,7 @@ import { heroArt } from './parallaxLayers'
         <ParallaxArt
           :art="heroArt"
           origin="top"
+          eager
           class="hero-stage"
         />
       </div>

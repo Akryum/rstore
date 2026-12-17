@@ -12,6 +12,18 @@ export interface IllustrationLayer {
    * negative runs ahead of the page (close to the viewer).
    */
   rate: number
+  /** Part of the file that is drawn, see {@link LayerCrop} (the whole file when omitted). */
+  crop?: LayerCrop
+}
+
+/**
+ * Horizontal part of a layer file that is worth drawing: canvas px kept to the left and to the
+ * right of the scene canvas. A layer can be padded far past what any viewport shows; the rest is
+ * never drawn (vertically the whole padding is kept).
+ */
+export interface LayerCrop {
+  left: number
+  right: number
 }
 
 /** A layered illustration: scene canvas size and its layers, back to front. */
@@ -32,16 +44,17 @@ export interface Illustration {
  * pieces in front of the subject run ahead of the page. A layer never runs ahead of a layer
  * drawn in front of it.
  */
-function illustration(art: string, width: number, height: number, margin: number, layers: [string, number, (boolean | number | [number, number])?][]): Illustration {
+function illustration(art: string, width: number, height: number, margin: number, layers: [string, number, (boolean | number | [number, number])?, LayerCrop?][]): Illustration {
   return {
     width,
     height,
-    layers: layers.map(([name, rate, padding = true]) => ({
+    layers: layers.map(([name, rate, padding = true, crop]) => ({
       src: `/illustrations/${art}-${name}.svg`,
       ...Array.isArray(padding)
         ? { margin: padding[0], marginY: padding[1] }
         : { margin: typeof padding === 'number' ? padding : padding ? margin : 0 },
       rate,
+      ...crop && { crop },
     })),
   }
 }
@@ -69,6 +82,13 @@ export const setupArt = illustration('setup', 1480, 940, 50, [
 ])
 
 /**
+ * Part of the assemble sky layers that is drawn. The art column reaches the right edge of the viewport, and
+ * the text column is at most 1040 canvas px wide whatever the viewport (the art scales with it), so
+ * the sky only shows up to 1100 canvas px to the left of the art, and a little to its right on narrow screens.
+ */
+const assembleSkyCrop: LayerCrop = { left: 1150, right: 300 }
+
+/**
  * Assemble section: a modular space station (cache core hub with its docked modules) in one
  * rigid layer so the modules stay connected, stars and a ringed planet behind it, and a supply
  * capsule closing in on a free port in front of it. The two sky layers spread 2100 canvas px
@@ -76,8 +96,8 @@ export const setupArt = illustration('setup', 1480, 940, 50, [
  * whole section with stars (the section clips them).
  */
 export const assembleArt = illustration('assemble', 1040, 900, 80, [
-  ['sky-far', 0.2, [2100, 900]],
-  ['sky-near', 0.15, [2100, 900]],
+  ['sky-far', 0.2, [2100, 900], assembleSkyCrop],
+  ['sky-near', 0.15, [2100, 900], assembleSkyCrop],
   ['far', 0.12],
   ['main', 0],
   // the capsule approaches its port along the scroll axis: a small rate keeps it clear of the port
@@ -142,15 +162,12 @@ export const promiseArts = {
   ]),
 }
 
-/** Places a padded layer so its scene canvas covers the stage box exactly (percentages of the stage). */
-export function layerBox(art: Illustration, layer: IllustrationLayer) {
-  const { width, height } = art
-  const m = layer.margin
-  const my = layer.marginY ?? m
-  return {
-    left: `${-m / width * 100}%`,
-    top: `${-my / height * 100}%`,
-    width: `${(width + 2 * m) / width * 100}%`,
-    height: `${(height + 2 * my) / height * 100}%`,
-  }
+/** Every layered illustration by name, for the script that keeps the layer files in sync with their pieces. */
+export const illustrations = {
+  hero: heroArt,
+  setup: setupArt,
+  assemble: assembleArt,
+  cta: ctaArt,
+  codeDeco: codeDecoArt,
+  ...promiseArts,
 }

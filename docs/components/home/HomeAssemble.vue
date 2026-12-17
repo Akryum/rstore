@@ -52,10 +52,10 @@ const pieces = [
       <div
         v-for="layer in assembleBackdrop"
         :key="layer.src"
-        :data-parallax-rate="layer.rate"
-        :style="{ backgroundImage: `url(${layer.src})`,
-                  backgroundSize: `${layer.width}px ${layer.height}px` }"
-        class="backdrop-layer"
+        :style="{ 'backgroundImage': `url(${layer.src})`,
+                  'backgroundSize': `${layer.width}px ${layer.height}px`,
+                  '--parallax-rate': layer.rate }"
+        class="backdrop-layer parallax-layer"
       />
     </div>
 
@@ -116,16 +116,41 @@ const pieces = [
   background: var(--home-mustard);
   color: var(--home-ink);
   padding: calc(var(--assemble-cut) + 96px) 0 120px;
-  clip-path: polygon(0 var(--assemble-cut), 100% 0, 100% 100%, 0 100%);
+}
+
+/*
+ * The diagonal cut of the top edge: the corner above it is painted over in the color of the
+ * section before. (A clip-path on the section would make the browser redraw the moving layers
+ * through a mask on every scroll frame.)
+ */
+.assemble::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: var(--assemble-cut);
+  background: var(--home-bg);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+  pointer-events: none;
 }
 
 .assemble-backdrop {
   position: absolute;
   inset: 0;
   pointer-events: none;
+}
 
-  /* Stars everywhere on the text side; gone over the art column, whose own star layers keep clear of the station */
-  mask-image: linear-gradient(to right, #000 calc(50% - 100px), transparent calc(50% + 20px));
+/*
+ * Stars everywhere on the text side; gone over the art column, whose own star layers keep clear of
+ * the station. The fade is the section color painted over the stars with a growing opacity,
+ * which looks the same as masking them but does not make the browser redraw the moving layers
+ * through a mask on every scroll frame.
+ */
+.assemble-backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, transparent calc(50% - 100px), var(--home-mustard) calc(50% + 20px));
 }
 
 /* Taller than the section so the parallax offset never shows an edge */
@@ -150,14 +175,19 @@ const pieces = [
   max-width: 600px;
 }
 
-/* Blurred mustard patch behind the text: stars fade out around it, whatever the viewport */
+/*
+ * Blurred mustard patch behind the text: stars fade out around it, whatever the viewport.
+ * It is the shadow of a smaller box, which blurs like `filter: blur(24px)` (a 48px shadow blur
+ * is the same 24px deviation) but is cached instead of redrawn on every scroll frame. The box
+ * is 72px (3 deviations) inside the patch, where the blurred patch is already solid.
+ */
 .assemble-content::before {
   content: '';
   position: absolute;
-  inset: -40px -56px;
+  inset: 32px 16px;
   z-index: -1;
   background: var(--home-mustard);
-  filter: blur(24px);
+  box-shadow: 0 0 48px 72px var(--home-mustard);
 }
 
 .assemble-lead {
@@ -248,16 +278,17 @@ const pieces = [
   }
 
   /* Single column: stars all over, the blurred patch keeps the text readable */
-  .assemble-backdrop {
-    mask-image: none;
+  .assemble-backdrop::after {
+    display: none;
   }
 
   /*
    * The heading sits under the art here: cut the sky and debris layers well above the art's
    * bottom edge (their bottom padding + 240 canvas px of parallax drift), so nothing drifts onto it
    */
+  /* Cut at the canvas y that is 900 + 240 px above the layer's bottom (900 + 900 below the art top); pieces are small images, so it is per piece */
   .assemble-stage :deep(img[src*='-sky-']) {
-    clip-path: inset(0 0 calc((900 + 240) / 2700 * 100%) 0);
+    clip-path: inset(0 0 clamp(0%, calc((var(--piece-top) + var(--piece-height) - 660) / var(--piece-height) * 100%), 100%) 0);
   }
 
   .assemble-stage :deep(img[src*='-debris']) {

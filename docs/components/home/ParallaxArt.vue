@@ -2,7 +2,7 @@
 import type { Illustration } from './parallaxLayers'
 import type { ParallaxOrigin } from './useParallax'
 import { useTemplateRef } from 'vue'
-import { layerBox } from './parallaxLayers'
+import { layerPieces } from './layerPieces'
 import { useParallax } from './useParallax'
 
 const props = withDefaults(defineProps<{
@@ -10,8 +10,11 @@ const props = withDefaults(defineProps<{
   art: Illustration
   /** Where the scroll offset is measured from, see {@link ParallaxOrigin}. */
   origin?: ParallaxOrigin
+  /** Loads the layers right away (art above the fold); otherwise they load when near the viewport. */
+  eager?: boolean
 }>(), {
   origin: 'center',
+  eager: false,
 })
 
 useParallax(useTemplateRef('stage'), props.origin)
@@ -25,15 +28,27 @@ useParallax(useTemplateRef('stage'), props.origin)
     :style="{ aspectRatio: `${art.width} / ${art.height}` }"
     aria-hidden="true"
   >
-    <img
+    <!-- One element per layer carries the parallax, so a layer made of many pieces is one animation -->
+    <div
       v-for="layer in art.layers"
       :key="layer.src"
-      :src="layer.src"
-      :style="layerBox(art, layer)"
-      :data-parallax-rate="layer.rate"
-      class="parallax-layer"
-      alt=""
+      :style="{ '--parallax-rate': layer.rate }"
+      :class="{ 'parallax-layer': layer.rate }"
+      class="art-layer"
     >
+      <img
+        v-for="piece in layerPieces(art, layer)"
+        :key="piece.key"
+        :src="piece.src"
+        :style="{ ...piece.style,
+                  '--piece-top': piece.top,
+                  '--piece-height': piece.height }"
+        :loading="eager ? 'eager' : 'lazy'"
+        class="art-piece"
+        decoding="async"
+        alt=""
+      >
+    </div>
   </div>
 </template>
 
@@ -45,7 +60,13 @@ useParallax(useTemplateRef('stage'), props.origin)
   user-select: none;
 }
 
-.parallax-layer {
+/* The layer covers the stage; its pieces are placed over it like the stage itself */
+.art-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.art-piece {
   position: absolute;
   max-width: none;
 }

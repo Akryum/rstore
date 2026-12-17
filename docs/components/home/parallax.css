@@ -1,0 +1,57 @@
+/*
+ * Parallax layers: a layer with rate `r` (`--parallax-rate`) is offset by `r` times the scrolled
+ * distance. Only declared when motion is allowed, so reduced motion leaves every layer at rest,
+ * and layers are promoted only while they move.
+ *
+ * Two drivers, see useParallax.ts:
+ * - script (fallback): writes the scrolled distance, a unitless number of px, to
+ *   `--parallax-distance` on the art, and the layers scale it;
+ * - scroll-driven animation: `data-parallax` on the art starts an animation running on the page
+ *   scroll position, so no script runs while scrolling.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .parallax-layer {
+    transform: translate3d(0, calc(var(--parallax-distance, 0) * var(--parallax-rate, 0) * 1px), 0);
+    will-change: transform;
+  }
+
+  [data-parallax] .parallax-layer {
+    animation: parallax-center linear both;
+    animation-timeline: scroll(root block);
+
+    /*
+     * The art is at rest when its centre is at the centre of the viewport, which is when the page
+     * has scrolled `top + h / 2 - 100vh / 2`; the distance is `scroll - that`. Its range runs
+     * from 0.6 transits (viewport + art height) before rest to 0.6 transits after, where it stops.
+     */
+    animation-range:
+      calc(var(--parallax-top) * 1px - 1.1 * 100vh - 0.1 * var(--parallax-h) * 1px)
+      calc(var(--parallax-top) * 1px + 0.1 * 100vh + 1.1 * var(--parallax-h) * 1px);
+  }
+
+  /* From the page top: distance is the scroll position, read over a range longer than the art stays in view */
+  [data-parallax='scroll-top'] .parallax-layer {
+    animation-name: parallax-top;
+    animation-range: 0 4000px;
+  }
+}
+
+@keyframes parallax-center {
+  from {
+    transform: translate3d(0, calc(var(--parallax-rate, 0) * -0.6 * (100vh + var(--parallax-h) * 1px)), 0);
+  }
+
+  to {
+    transform: translate3d(0, calc(var(--parallax-rate, 0) * 0.6 * (100vh + var(--parallax-h) * 1px)), 0);
+  }
+}
+
+@keyframes parallax-top {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(0, calc(var(--parallax-rate, 0) * 4000px), 0);
+  }
+}

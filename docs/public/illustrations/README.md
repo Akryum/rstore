@@ -40,6 +40,6 @@ Used for previews; the home page stacks the depth layers instead (`docs/componen
 
 Loose marks (rays, sparkles, dots) are ink on light backgrounds and cream on dark ones. Only info and details change background in dark mode: their `-dark.svg` files use cream marks and a cream rim under each silhouette (the `.rim` group) so the ink outline stays readable. The CSS switches files under `.dark` (the site toggles a class, so `prefers-color-scheme` inside the SVG would not follow it). Important sits on ink in both themes and always carries the rim.
 
-## Thinner strokes when small
+## Tiled layers
 
-Every layer carries a `<style id="thin">` block with `@media (max-width: ...)` rules (media queries inside an SVG used as `<img>` match the image's own box). Below 55% of the viewBox width the stroke widths are scaled to 80%, below 40% to 65%, so art shown small on phones does not look heavy. Desktop sizes are untouched. Regenerate the block after redrawing a layer (script keeps it idempotent).
+Moving layers that are big (more than 600 canvas px) are not drawn as one image but as a grid of pieces of at most 450 canvas px (an `#svgView(viewBox(...))` fragment per piece, see `layerPieces.ts`; the browser redraws a big animated image on every frame, which saturates the GPU). Stroke widths do not depend on the size of the image: every stroke is drawn at its own width at every screen size. After changing the size or the crop of a layer, run `node docs/scripts/find-empty-pieces.ts` (needs Playwright's Chromium) to refresh `components/home/emptyPieces.json`, the list of pieces that show nothing and are not drawn. Layers that do not move (rate 0) and small layers stay one image.
