@@ -5,7 +5,7 @@ import { promisify } from 'node:util'
 import { beforeAll, describe, expect, it } from 'vitest'
 
 const SYNC_DEP_SKILLS_SCRIPT = 'node ../../scripts/sync-dep-skills.mjs .'
-const SYNC_SKILLS_SCRIPT = 'node scripts/sync-dep-skills.mjs packages/vue packages/nuxt packages/nuxt-drizzle packages/directus packages/vite-directus packages/monospace packages/vite-monospace packages/nuxt-monospace'
+const SYNC_SKILLS_SCRIPT = 'node scripts/sync-dep-skills.mjs packages/vue packages/nuxt packages/drizzle packages/nuxt-drizzle packages/directus packages/vite-directus packages/monospace packages/vite-monospace packages/nuxt-monospace'
 const execFile = promisify(execFileCallback)
 
 interface EmbeddedSkillPackage {
@@ -34,7 +34,8 @@ interface PackageJson {
 const embeddedSkillPackages: EmbeddedSkillPackage[] = [
   { packageDir: 'packages/vue', skillName: 'rstore-vue' },
   { dependencySkillNames: ['rstore-vue'], packageDir: 'packages/nuxt', skillName: 'rstore-nuxt' },
-  { dependencySkillNames: ['rstore-nuxt', 'rstore-vue'], packageDir: 'packages/nuxt-drizzle', skillName: 'rstore-nuxt-drizzle' },
+  { dependencySkillNames: ['rstore-vue'], packageDir: 'packages/drizzle', skillName: 'rstore-drizzle' },
+  { dependencySkillNames: ['rstore-drizzle', 'rstore-nuxt', 'rstore-vue'], packageDir: 'packages/nuxt-drizzle', skillName: 'rstore-nuxt-drizzle' },
   { packageDir: 'packages/directus', skillName: 'rstore-directus' },
   { dependencySkillNames: ['rstore-directus', 'rstore-vue'], packageDir: 'packages/vite-directus', skillName: 'rstore-vite-directus' },
   { packageDir: 'packages/monospace', skillName: 'rstore-monospace' },

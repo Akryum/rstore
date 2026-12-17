@@ -18,5 +18,6 @@ export const runtimeSourceAliases = {
   '@rstore/vue': sourceEntry('vue'),
   '@rstore/connector-toolkit': sourceEntry('connector-toolkit'),
   '@rstore/directus': sourceEntry('directus'),
+  '@rstore/drizzle': sourceEntry('drizzle'),
   '@rstore/monospace': sourceEntry('monospace'),
 }

@@ -43,7 +43,7 @@
     "test:types": "tsrs --noEmit"
   },
   "peerDependencies": {
-    "vite": "^7.0.0"
+    "vite": "^7.0.0 || ^8.0.0"
   },
   "peerDependenciesMeta": {
     "vite": {
@@ -54,7 +54,7 @@
     "@types/node": "catalog:",
     "typescript": "catalog:",
     "unbuild": "catalog:",
-    "vite": "^7.3.1",
+    "vite": "catalog:",
     "vitest": "catalog:"
   }
 }

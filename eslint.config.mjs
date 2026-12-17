@@ -6,6 +6,7 @@ export default antfu({
     '**/.nitro',
     'docs/guide/migration/**',
     '**/skills/**',
+    '**/rstore-drizzle.d.ts',
   ],
   rules: {
     'vue/object-property-newline': ['error', {
@@ -13,6 +14,13 @@ export default antfu({
     }],
     'no-console': 'error',
     'pnpm/json-enforce-catalog': 'off',
+  },
+}, {
+  // Node playground server and client entry use top-level await and log to the console.
+  files: ['packages/playground-drizzle-vite/**/*.ts'],
+  rules: {
+    'antfu/no-top-level-await': 'off',
+    'no-console': 'off',
   },
 }, {
   files: [

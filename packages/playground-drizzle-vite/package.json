@@ -1,0 +1,30 @@
+{
+  "name": "rstore-drizzle-vite-playground",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "run-p dev:server dev:client",
+    "dev:server": "node --watch server/index.ts",
+    "dev:client": "vite",
+    "dev:build": "vite build",
+    "dev:preview": "vite preview",
+    "test:types": "vite build && vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@libsql/client": "catalog:",
+    "@rstore/drizzle": "workspace:^",
+    "@rstore/vue": "workspace:^",
+    "crossws": "^0.3.5",
+    "drizzle-orm": "catalog:",
+    "h3": "^1.15.1",
+    "vue": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@vitejs/plugin-vue": "catalog:",
+    "npm-run-all2": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vue-tsc": "catalog:"
+  }
+}

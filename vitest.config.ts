@@ -36,6 +36,10 @@ const sourceAliases = [
   // Exact matches keep the root alias from swallowing this public subpath.
   { find: /^@rstore\/connector-toolkit\/vite$/, replacement: sourceEntry('connector-toolkit', 'src/vite/index.ts') },
   { find: /^@rstore\/directus\/schema$/, replacement: sourceEntry('directus', 'src/schema/index.ts') },
+  { find: /^@rstore\/drizzle\/server$/, replacement: sourceEntry('drizzle', 'src/server/index.ts') },
+  { find: /^@rstore\/drizzle\/schema$/, replacement: sourceEntry('drizzle', 'src/schema/index.ts') },
+  { find: /^@rstore\/drizzle\/vite$/, replacement: sourceEntry('drizzle', 'src/vite/index.ts') },
+  { find: /^@rstore\/drizzle\/realtime$/, replacement: sourceEntry('drizzle', 'src/realtime-protocol.ts') },
   { find: /^@rstore\/monospace\/schema$/, replacement: sourceEntry('monospace', 'src/schema/index.ts') },
 ]
 
@@ -91,6 +95,7 @@ export default defineConfig({
         // collector otherwise parses their raw source as JavaScript.
         'packages/**/src/**/*.vue',
         'packages/nuxt-directus/src/runtime/types.ts',
+        'packages/drizzle/src/types.ts',
         'packages/nuxt-drizzle/src/runtime/types.ts',
         'packages/nuxt-monospace/src/runtime/types.ts',
       ],

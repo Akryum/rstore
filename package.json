@@ -25,7 +25,7 @@
     "test:types:browser": "tsrs --noEmit -p test/browser/tsconfig.json",
     "test:types:integration": "tsrs --noEmit -p tsconfig.integration.json",
     "copy-readme": "echo ./packages/* | xargs -n 1 cp README.md",
-    "sync-skills": "node scripts/sync-dep-skills.mjs packages/vue packages/nuxt packages/nuxt-drizzle packages/directus packages/vite-directus packages/monospace packages/vite-monospace packages/nuxt-monospace",
+    "sync-skills": "node scripts/sync-dep-skills.mjs packages/vue packages/nuxt packages/drizzle packages/nuxt-drizzle packages/directus packages/vite-directus packages/monospace packages/vite-monospace packages/nuxt-monospace",
     "release": "pnpm run copy-readme && pnpm run lint && pnpm run build && pnpm run test:attw && pnpm run test && pnpm run test:types && sheep release -b main --force",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",

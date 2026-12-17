@@ -101,9 +101,10 @@ export default defineConfig({
       ],
       '/plugins/': [
         {
-          text: 'Nuxt + Drizzle',
+          text: 'Drizzle',
           items: [
-            { text: 'Overview', link: '/plugins/nuxt-drizzle' },
+            { text: 'Nuxt + Drizzle', link: '/plugins/nuxt-drizzle' },
+            { text: 'Vite + Drizzle', link: '/plugins/drizzle' },
             { text: 'Configuration', link: '/plugins/nuxt-drizzle/configuration' },
             { text: 'Realtime', link: '/plugins/nuxt-drizzle/realtime' },
             { text: 'Realtime protocol', link: '/plugins/nuxt-drizzle/realtime-protocol' },

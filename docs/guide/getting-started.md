@@ -14,6 +14,8 @@ Pick the track that matches your app:
 - **Nuxt app**: [`@rstore/nuxt`](#nuxt). Auto-registration, typed `useStore()`, SSR integration and Devtools.
 - **Nuxt app with a Drizzle schema**: [`@rstore/nuxt-drizzle`](#nuxt-drizzle). Collections and API generated from your schema.
 
+Using Drizzle without Nuxt? See [Vite + Drizzle](/plugins/drizzle).
+
 Using Directus or Monospace instead? See the [connectors](/plugins/nuxt-directus): [Nuxt + Directus](/plugins/nuxt-directus), [Vite + Directus](/plugins/vite-directus), [Nuxt + Monospace](/plugins/nuxt-monospace), [Vite + Monospace](/plugins/vite-monospace).
 
 ## Vue

@@ -1,0 +1,105 @@
+{
+  "name": "@rstore/drizzle",
+  "type": "module",
+  "version": "0.8.4",
+  "description": "Framework-agnostic Drizzle integration for rstore",
+  "license": "MIT",
+  "repository": {
+    "url": "https://github.com/Akryum/rstore.git",
+    "type": "git",
+    "directory": "packages/drizzle"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "rstore": {
+    "skillDependencies": [
+      "@rstore/vue"
+    ]
+  },
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.mjs"
+      },
+      "default": "./dist/index.mjs"
+    },
+    "./server": {
+      "import": {
+        "types": "./dist/server/index.d.ts",
+        "default": "./dist/server/index.mjs"
+      },
+      "default": "./dist/server/index.mjs"
+    },
+    "./schema": {
+      "import": {
+        "types": "./dist/schema/index.d.ts",
+        "default": "./dist/schema/index.mjs"
+      },
+      "default": "./dist/schema/index.mjs"
+    },
+    "./vite": {
+      "import": {
+        "types": "./dist/vite/index.d.ts",
+        "default": "./dist/vite/index.mjs"
+      },
+      "default": "./dist/vite/index.mjs"
+    },
+    "./realtime": {
+      "import": {
+        "types": "./dist/realtime-protocol.d.ts",
+        "default": "./dist/realtime-protocol.mjs"
+      },
+      "default": "./dist/realtime-protocol.mjs"
+    }
+  },
+  "main": "./dist/index.mjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "skills"
+  ],
+  "scripts": {
+    "build": "unbuild",
+    "dev": "unbuild --stub",
+    "dev:prepare": "pnpm run dev",
+    "prepack": "node ../../scripts/sync-dep-skills.mjs .",
+    "test": "RSTORE_TEST_PACKAGE=drizzle pnpm -w exec vitest run --config vitest.config.ts",
+    "test:watch": "RSTORE_TEST_PACKAGE=drizzle pnpm -w exec vitest watch --config vitest.config.ts",
+    "test:types": "tsrs --noEmit"
+  },
+  "peerDependencies": {
+    "drizzle-orm": "*",
+    "vite": "^7.0.0 || ^8.0.0"
+  },
+  "peerDependenciesMeta": {
+    "vite": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "@rstore/connector-toolkit": "workspace:^",
+    "@rstore/core": "workspace:^",
+    "@rstore/shared": "workspace:^",
+    "@rstore/vue": "workspace:^",
+    "@vueuse/core": "^14.0.0",
+    "crossws": "^0.3.5",
+    "h3": "^1.15.1",
+    "jiti": "^2.4.2",
+    "ofetch": "^1.4.1",
+    "pathe": "^2.0.3",
+    "superjson": "^2.2.3",
+    "ufo": "^1.6.1"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "drizzle-orm": "catalog:",
+    "typescript": "catalog:",
+    "unbuild": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:",
+    "vue": "catalog:"
+  }
+}

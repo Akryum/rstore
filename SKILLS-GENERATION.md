@@ -8,6 +8,7 @@ This process currently covers:
 
 - `packages/vue/skills/rstore-vue`
 - `packages/nuxt/skills/rstore-nuxt`
+- `packages/drizzle/skills/rstore-drizzle`
 - `packages/nuxt-drizzle/skills/rstore-nuxt-drizzle`
 
 ## Sources of truth
