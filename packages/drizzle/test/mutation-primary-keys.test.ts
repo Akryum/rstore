@@ -2,18 +2,8 @@ import { stripPrimaryKeys } from '@rstore/connector-toolkit'
 import SuperJSON from 'superjson'
 import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('#build/$rstore-drizzle-config.js', () => ({
-  apiPath: '/api',
-  dialect: 'sqlite',
-  scopeId: 'test-scope',
-}))
-
-vi.mock('#imports', () => ({
-  useRequestFetch: vi.fn(),
-}))
-
-const { installBatchHook } = await import('../src/runtime/plugin/batchHook')
-const { installMutationHooks } = await import('../src/runtime/plugin/mutationHooks')
+import { installBatchHook } from '../src/plugin/batchHook'
+import { installMutationHooks } from '../src/plugin/mutationHooks'
 
 /** Captures hook callbacks so a mutation payload can invoke them directly. */
 function createHookCollector() {
