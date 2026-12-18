@@ -13,6 +13,7 @@ export { IncompleteCacheScopeError } from './query/completeScope.js'
 export * from './query/index.js'
 export * from './retention.js'
 export * from './rowRetention.js'
+export * from './store-engine/index.js'
 export * from './store.js'
 export * from './subscription/index.js'
 

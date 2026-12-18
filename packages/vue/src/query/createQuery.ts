@@ -9,7 +9,7 @@ import { installConfirmationResets } from './confirmation'
 import { loadPage } from './load'
 import { getLocalPageTarget, registerQueryMembership } from './localMembership'
 import { watchQueryOptions } from './options'
-import { createPage, getPageId, getPageOptions, hasIndependentPage, readCachedResult } from './page'
+import { createPage, getPageId, getPageOptions, hasComputedCacheResult } from './page'
 import { addPrunedLoad, applyPrune, createPruneRun, recordKeptPage } from './prune'
 import { loadMainPageForPublication } from './publication'
 import { publishPageResult } from './push'
@@ -34,17 +34,21 @@ export function createQuery<
   })
   ctx.mainPage = createPage(ctx, {}, true)
   ctx.result = computed(() => mergePages(ctx))
-  ctx.cacheRead = computed(() => ctx.cacheMethod(ctx.getOptions(), { ...ctx.meta.value }) ?? null)
-  ctx.cached = computed(() => readCachedResult(ctx))
+  // A disabled query has no options (`getOptions()` is undefined): reading the
+  // cache with them would scan and wrap the whole collection for nothing.
+  ctx.cacheRead = computed(() => ctx.isDisabled()
+    ? toValue(ctx.defaultValue)
+    : ctx.cacheMethod(ctx.getOptions(), { ...ctx.meta.value }) ?? null)
+  const computedCacheResult = computed(() => hasComputedCacheResult(ctx))
+  ctx.cached = computed(() => computedCacheResult.value ? ctx.cacheRead.value : ctx.result.value)
   ctx.queryTracking = ctx.store.$isServer
     ? null
     : useQueryTracking({
         store: ctx.store,
         result: ctx.result,
         cached: ctx.cached,
-        visibleRows: () => ctx.resultMode !== 'responseRefs' && !hasIndependentPage(ctx)
-          && (ctx.cache._private.hasRowRetention() || ctx.mainPage.cacheStatus !== 'untracked'),
-        include: () => ctx.getPageOptions(ctx.mainPage).include,
+        include: () => ctx.getOptions()?.include,
+        computedCacheResult: () => computedCacheResult.value,
       })
   ctx.updateQueryTrackingMode()
 
@@ -56,7 +60,7 @@ export function createQuery<
   // async code) binds to no scope: cached records would retain this query.
   // Reading every cache-derived computed now binds it to this scope, whose
   // disposal unlinks it. `data` reads `cacheRead` exactly when
-  // `readCachedResult` uses it. Reading it otherwise (no-cache, responseRefs)
+  // the query uses it. Reading it otherwise (no-cache, responseRefs)
   // would scan the cache through read hooks for nothing on every mount; a
   // later first read from `cached` links it to that bound computed instead.
   if (getCurrentScope()) {
@@ -249,9 +253,6 @@ function createQueryContext(options: VueCreateQueryOptions<any, any, any, any, a
   }
   const getAutoRefresh = () => options.store.$resolveFindOptions(options.getCollection(), getOptions() ?? {}, options.many, { ...meta.value }).fetchOptions.autoRefresh
   const initialResolvedOptions = options.store.$resolveFindOptions(options.getCollection(), getOptions() ?? {}, options.many, meta.value)
-  const getQueryCollectionEnabled = () => options.store.$experimentalGarbageCollection
-    ? getOptions()?.experimentalGarbageCollection !== false
-    : getOptions()?.experimentalGarbageCollection === true
   const getQueryTrackingEnabled = () => {
     if (options.store.$isServer || isDisabled()) {
       return false
@@ -260,8 +261,12 @@ function createQueryContext(options: VueCreateQueryOptions<any, any, any, any, a
     if (resolved.fetchPolicy === 'no-cache') {
       return false
     }
-    return getQueryCollectionEnabled() || resolved.resultMode === 'responseRefs' || !!resolved.cacheScope || cache._private.hasRowRetention()
+    return true
   }
+  /** Whether this query collects rows after releasing its ownership. */
+  const getQueryCollectionEnabled = () => options.store.$experimentalGarbageCollection
+    ? getOptions()?.experimentalGarbageCollection !== false
+    : getOptions()?.experimentalGarbageCollection === true
 
   const ctx = {
     ...options,

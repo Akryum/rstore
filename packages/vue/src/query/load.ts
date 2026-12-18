@@ -144,7 +144,12 @@ async function fetchPage(
 
   // Pruning needs the written identities even without ownership. That payload
   // stays out of the ownership paths below, which only see `newQueryTracking`.
-  const hookTracking = tracksPage ? newQueryTracking : (pruneRun && !uncachedPage) || (exact && finalOptions.include) ? createTrackingObject() : undefined
+  // A non-collecting query still owns its result, but pruning must retain a
+  // separate payload for writes that can remain queued after publication.
+  const needsSeparateTracking = !uncachedPage && (pruneRun || (exact && finalOptions.include))
+  const hookTracking = tracksPage && !(pruneRun && !ctx.queryCollectionEnabled)
+    ? newQueryTracking
+    : needsSeparateTracking ? createTrackingObject() : undefined
   const publication = createPageFetchPublication(ctx, page, savedPageRequestId)
   const fetchMeta: CustomHookMeta = {
     ...ctx.meta.value,
@@ -170,7 +175,7 @@ async function fetchPage(
       acceptLocalMembership(ctx, page, fetchMeta.$queryReadSequence ?? 0)
     // A no-cache result says nothing about the cache: left unrecorded, it cancels the prune.
     if (pruneRun && !uncachedPage) {
-      recordPrunedFetch(pruneRun, hookTracking, pageResult, finalOptions.include, tracksPage, isCurrent)
+      recordPrunedFetch(pruneRun, hookTracking, pageResult, finalOptions.include, hookTracking === newQueryTracking, isCurrent)
     }
     reconcilePageTracking(ctx, page, tracksPage ? getTrackingResult(page, pageResult) : undefined, finalOptions, tracksPage ? newQueryTracking : undefined, isCurrent)
     if (hookTracking)

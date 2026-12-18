@@ -72,7 +72,21 @@ store.$cache.writeItems({
 })
 ```
 
-## Limit unused cached rows {#limit-unused-cached-rows}
+### Retain written items
+
+With the experimental garbage collection enabled, a row written directly to the cache stays collectible: once a query that displayed it releases it, the row is deleted. When your app owns a dataset instead (for example a local sync that loads a whole table), pass `retain: true` so garbage collection never deletes those rows:
+
+```ts
+store.$cache.writeItems({
+  collection,
+  items: writes,
+  retain: true,
+})
+```
+
+A retained row is kept even after a query fetched, owned and released it. Only deleting it, a prune, or a cache reset removes it. `writeItem` and `writeItemForRelation` accept the same option, and related items written with a retained row are retained too.
+
+## Limit unused cached rows
 
 Set `garbageCollection` on the store, an individual collection, or both:
 
@@ -92,7 +106,7 @@ const store = await createStore({
 
 The store caps unused rows across all collections. Each collection can also cap its own unused rows and override the store's idle time. In Nuxt, set the store policy under `rstore.store.garbageCollection`.
 
-GC removes expired rows first, then the least recently used rows beyond each size limit. Writes, cache lookups, and release by the last query or optimistic layer restart idle time. Rows held by a mounted query or an active optimistic layer are protected and excluded from the count. Omitted bounds are unlimited, apart from an inherited TTL. Use `Infinity` to disable a bound or `maxSize: 0` to keep zero unused rows after GC.
+GC removes expired rows first, then the least recently used rows beyond each size limit. Writes, cache lookups, and release by the last query or optimistic layer restart idle time. Rows held by a mounted query, an active optimistic layer, or a write with `retain: true` are protected and excluded from the count. Omitted bounds are unlimited, apart from an inherited TTL. Use `Infinity` to disable a bound or `maxSize: 0` to keep zero unused rows after GC.
 
 Limits apply when `store.$cache.garbageCollect()` runs or a query triggers GC on release through `experimentalGarbageCollection`. Rows can exceed either limit between GC calls. Collections without a policy still collect unused rows immediately when their GC runs. [Saved query results](./exact-cache.md#exact-results-and-retention) have their own retention settings.
 
